@@ -1,0 +1,6 @@
+{
+  "ok": false,
+  "reason": "check_failed",
+  "detail": "git apply --check failed (exit 128): error: corrupt patch at line 7\n",
+  "warnings": []
+}
