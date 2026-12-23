@@ -125,6 +125,18 @@ This integration test uses a fresh temporary SQLite database and deterministic f
 npx vitest run tests/integration/orchestration/engineering-coordinator-continuation.test.ts
 ```
 
+### Run the integrated demo application
+
+```powershell
+npm run demo
+```
+
+Open `http://127.0.0.1:4173`. The server uses an isolated SQLite database at
+`runs/devguard-demo.sqlite` and deterministic fake backends. It exposes
+`/api/health`, `/api/agents`, `/api/workflows`, workflow detail and continuation
+routes, and local evidence package generation. This is not a live-model or
+production deployment run.
+
 For the complete PowerShell sequence, including runtime checks and worktree inspection, see [Reproducibility](./docs/reproducibility.md).
 
 For the focused registration and restart checks used in the completion assessment:

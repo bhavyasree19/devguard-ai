@@ -39,9 +39,9 @@ import {
   type WorkflowStoreTransactionResult,
 } from "./workflow-store";
 
-const SCHEMA_VERSION = 6;
+const SCHEMA_VERSION = 7;
 const SQLITE_BUSY_TIMEOUT_MS = 5_000;
-type SupportedSchemaVersion = 1 | 2 | 3 | 4 | 5 | 6;
+type SupportedSchemaVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export class SqliteWorkflowStoreClosedError extends WorkflowStoreError {
   constructor() {
@@ -439,6 +439,7 @@ function assertSemanticCheckConstraints(
     ...(version >= 4 ? ["workflow_approvals"] : []),
     ...(version >= 5 ? ["retry_override_details"] : []),
     ...(version >= 6 ? ["retry_override_approval_audit"] : []),
+    ...(version >= 7 ? ["simulation_runs", "simulation_candidates", "candidate_validation_results", "human_selection_approvals", "debate_sessions"] : []),
   ];
 
   try {
@@ -1476,6 +1477,23 @@ export class SqliteWorkflowStore implements WorkflowStore {
           );
         }
         version = 6;
+      }
+
+      if (version === 6) {
+        assertNoUserDefinedTriggers(database);
+        this.validateSchemaCompatibility(database, 6);
+        database.exec(readFileSync(findMigrationFile("6-to-7.sql"), "utf8"));
+        const updated = database.prepare(`
+          UPDATE schema_metadata
+          SET schema_version = 7
+          WHERE singleton_id = 1 AND schema_version = 6
+        `).run();
+        if (updated.changes !== 1) {
+          throw new SqliteWorkflowStoreSchemaCompatibilityError(
+            "schema version changed while applying migration 6-to-7",
+          );
+        }
+        version = 7;
       }
 
       if (version === 3) {

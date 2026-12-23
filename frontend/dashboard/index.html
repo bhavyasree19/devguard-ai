@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DEVGUARD AI</title>
+  <style>
+    :root { color-scheme: dark; --bg:#09111f; --panel:#111d2e; --line:#263852; --text:#e8f0fb; --muted:#9fb0c7; --green:#61d394; --red:#ff7b7b; --blue:#70a5ff; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Segoe UI,system-ui,sans-serif; background:var(--bg); color:var(--text); }
+    header { display:flex; justify-content:space-between; align-items:center; padding:18px 24px; border-bottom:1px solid var(--line); }
+    header h1 { margin:0; font-size:20px; }
+    main { max-width:1180px; margin:auto; padding:24px; }
+    .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; }
+    .card h2,.card h3 { margin:0 0 10px; }
+    .metric { font-size:28px; font-weight:700; }
+    .muted { color:var(--muted); }
+    .wide { grid-column:span 2; }
+    .full { grid-column:1/-1; }
+    form { display:flex; gap:8px; }
+    input { flex:1; border:1px solid var(--line); background:#0b1626; color:var(--text); border-radius:7px; padding:11px; }
+    button { border:0; border-radius:7px; background:var(--blue); color:#07101e; font-weight:700; padding:10px 14px; cursor:pointer; }
+    button.secondary { background:#1e314c; color:var(--text); }
+    table { width:100%; border-collapse:collapse; font-size:14px; }
+    th,td { text-align:left; border-bottom:1px solid var(--line); padding:9px 6px; vertical-align:top; }
+    .ok { color:var(--green); } .bad { color:var(--red); }
+    pre { white-space:pre-wrap; max-height:260px; overflow:auto; background:#08111d; padding:10px; border-radius:7px; }
+    @media(max-width:800px){.grid{grid-template-columns:1fr 1fr}.wide{grid-column:span 1}header{align-items:flex-start;flex-direction:column;gap:8px}}
+  </style>
+</head>
+<body>
+<header><h1>DEVGUARD AI</h1><div id="health" class="muted">Checking…</div></header>
+<main>
+  <section class="grid">
+    <div class="card"><h3>Agents</h3><div class="metric" id="agentCount">—</div></div>
+    <div class="card"><h3>Workflows</h3><div class="metric" id="workflowCount">—</div></div>
+    <div class="card"><h3>Completed</h3><div class="metric" id="completedCount">—</div></div>
+    <div class="card"><h3>Failed</h3><div class="metric" id="failedCount">—</div></div>
+    <div class="card full"><h2>Start deterministic demo workflow</h2><form id="workflowForm"><input id="task" placeholder="Describe an engineering task" required><button>Start workflow</button></form></div>
+    <div class="card wide"><h2>Registered agents</h2><div id="agents"></div></div>
+    <div class="card wide"><h2>Workflow history</h2><div id="workflows"></div></div>
+    <div class="card full"><h2>Current workflow</h2><div id="current"><span class="muted">No workflow selected.</span></div></div>
+  </section>
+</main>
+<script>
+let selectedId = null;
+async function api(path, options={}) {
+  const response = await fetch(path, options);
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.error || "Request failed");
+  return body;
+}
+async function refresh() {
+  try {
+    const [health, agentData, workflowData] = await Promise.all([api("/api/health"),api("/api/agents"),api("/api/workflows")]);
+    document.getElementById("health").innerHTML = `<span class="ok">●</span> ${health.status} · ${health.mode}`;
+    document.getElementById("agentCount").textContent = agentData.count;
+    document.getElementById("workflowCount").textContent = workflowData.count;
+    document.getElementById("completedCount").textContent = workflowData.workflows.filter(w=>w.status==="completed").length;
+    document.getElementById("failedCount").textContent = workflowData.workflows.filter(w=>w.status==="failed").length;
+    document.getElementById("agents").innerHTML = `<table><tr><th>Agent</th><th>Role</th></tr>${agentData.agents.map(a=>`<tr><td>${a.id}</td><td>${a.role}</td></tr>`).join("")}</table>`;
+    document.getElementById("workflows").innerHTML = workflowData.workflows.length ? `<table><tr><th>ID</th><th>Status</th><th>Next</th><th>Actions</th></tr>${workflowData.workflows.map(w=>`<tr><td>${w.workflowRunId}</td><td>${w.status}</td><td>${w.nextStepId||"—"}</td><td><button class="secondary" onclick="selectWorkflow('${w.workflowRunId}')">Inspect</button></td></tr>`).join("")}</table>` : '<span class="muted">No workflows.</span>';
+  } catch (error) {
+    document.getElementById("health").textContent = "Backend unavailable";
+  }
+}
+async function selectWorkflow(id) {
+  selectedId=id;
+  const detail=await api(`/api/workflows/${encodeURIComponent(id)}`);
+  const executions=(detail.executions||[]).map(x=>`<tr><td>${x.execution.stepId}</td><td class="${x.execution.status==='succeeded'?'ok':'bad'}">${x.execution.status}</td><td>${x.execution.executionId}</td></tr>`).join("");
+  document.getElementById("current").innerHTML=`<p><strong>${id}</strong> · ${detail.state.status} · revision ${detail.revision}</p>
+    <p>Completed: ${detail.state.completedStepIds.join(", ")||"None"} · Next: ${detail.state.nextStepId||"—"}</p>
+    <table><tr><th>Step</th><th>Status</th><th>Execution</th></tr>${executions}</table>
+    <p><button onclick="continueWorkflow()">Continue demo workflow</button> <button class="secondary" onclick="generateEvidence()">Generate evidence package</button></p>
+    <pre>${JSON.stringify(detail.events||[],null,2)}</pre>`;
+}
+async function continueWorkflow() {
+  if (!selectedId) return;
+  await api(`/api/workflows/${encodeURIComponent(selectedId)}/continue`,{method:"POST"});
+  await refresh(); await selectWorkflow(selectedId);
+}
+async function generateEvidence() {
+  if (!selectedId) return;
+  const result=await api(`/api/workflows/${encodeURIComponent(selectedId)}/evidence`);
+  alert(`Evidence generated:\n${result.artifacts.markdown}`);
+}
+document.getElementById("workflowForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const task=document.getElementById("task").value;
+  const created=await api("/api/workflows",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({task})});
+  document.getElementById("task").value="";
+  await refresh(); await selectWorkflow(created.workflowRunId);
+});
+refresh(); setInterval(refresh,5000);
+</script>
+</body>
+</html>

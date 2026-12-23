@@ -27,7 +27,7 @@ import {
 } from "./sqlite-store";
 
 const SQLITE_BUSY_TIMEOUT_MS = 5_000;
-const REQUIRED_SCHEMA_VERSION = 6;
+const REQUIRED_SCHEMA_VERSION = 7;
 
 export class SqliteExecutionStoreClosedError extends ExecutionStoreError {
   constructor() {

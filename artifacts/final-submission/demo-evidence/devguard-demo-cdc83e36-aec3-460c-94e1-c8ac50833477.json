@@ -1,0 +1,860 @@
+{
+  "definition": {
+    "id": "devguard-engineering-workflow",
+    "name": "DEVGUARD Engineering Workflow",
+    "version": "1.0.0",
+    "description": "Ten-agent engineering workflow coordinated through DEVGUARD's existing sequential workflow state machine.",
+    "steps": [
+      {
+        "id": "requirements",
+        "name": "Requirement Analysis",
+        "agentId": "product-analyst",
+        "dependencies": []
+      },
+      {
+        "id": "architecture-impact",
+        "name": "Architecture & Impact Analysis",
+        "agentId": "architecture-impact-analyst",
+        "dependencies": [
+          "requirements"
+        ]
+      },
+      {
+        "id": "manager-plan",
+        "name": "Engineering Manager Plan & Approval",
+        "agentId": "engineering-manager",
+        "dependencies": [
+          "architecture-impact"
+        ]
+      },
+      {
+        "id": "development",
+        "name": "Development",
+        "agentId": "developer",
+        "dependencies": [
+          "manager-plan"
+        ]
+      },
+      {
+        "id": "qa-validation",
+        "name": "QA Validation",
+        "agentId": "qa-test-intelligence",
+        "dependencies": [
+          "development"
+        ]
+      },
+      {
+        "id": "security-validation",
+        "name": "Security Validation",
+        "agentId": "security-red-team",
+        "dependencies": [
+          "qa-validation"
+        ]
+      },
+      {
+        "id": "performance-validation",
+        "name": "Performance Validation",
+        "agentId": "performance-resilience",
+        "dependencies": [
+          "security-validation"
+        ]
+      },
+      {
+        "id": "code-review",
+        "name": "Code Review & Debate",
+        "agentId": "code-review-debate",
+        "dependencies": [
+          "performance-validation"
+        ]
+      },
+      {
+        "id": "release-validation",
+        "name": "CI/CD & Release",
+        "agentId": "cicd-release",
+        "dependencies": [
+          "code-review"
+        ]
+      },
+      {
+        "id": "recovery-documentation",
+        "name": "Recovery & Documentation",
+        "agentId": "recovery-documentation",
+        "dependencies": [
+          "release-validation"
+        ]
+      },
+      {
+        "id": "manager-final",
+        "name": "Engineering Manager Final Report",
+        "agentId": "engineering-manager",
+        "dependencies": [
+          "recovery-documentation"
+        ]
+      }
+    ]
+  },
+  "state": {
+    "workflowId": "devguard-engineering-workflow",
+    "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+    "status": "completed",
+    "currentStepId": null,
+    "nextStepId": null,
+    "completedStepIds": [
+      "requirements",
+      "architecture-impact",
+      "manager-plan",
+      "development",
+      "qa-validation",
+      "security-validation",
+      "performance-validation",
+      "code-review",
+      "release-validation",
+      "recovery-documentation",
+      "manager-final"
+    ],
+    "stepStates": [
+      {
+        "stepId": "requirements",
+        "status": "completed",
+        "startedAt": "2026-12-23T07:48:51.100Z",
+        "completedAt": "2026-12-23T07:48:51.123Z",
+        "executionId": "demo-execution-1",
+        "attemptCount": 1,
+        "executionHistory": [
+          {
+            "executionId": "demo-execution-1",
+            "attempt": 1,
+            "startedAt": "2026-12-23T07:48:51.100Z",
+            "completedAt": "2026-12-23T07:48:51.123Z",
+            "outcome": "succeeded"
+          }
+        ]
+      },
+      {
+        "stepId": "architecture-impact",
+        "status": "completed",
+        "startedAt": "2026-12-23T07:48:51.134Z",
+        "completedAt": "2026-12-23T07:48:51.160Z",
+        "executionId": "demo-execution-2",
+        "attemptCount": 1,
+        "executionHistory": [
+          {
+            "executionId": "demo-execution-2",
+            "attempt": 1,
+            "startedAt": "2026-12-23T07:48:51.134Z",
+            "completedAt": "2026-12-23T07:48:51.160Z",
+            "outcome": "succeeded"
+          }
+        ]
+      },
+      {
+        "stepId": "manager-plan",
+        "status": "completed",
+        "startedAt": "2026-12-23T07:48:51.170Z",
+        "completedAt": "2026-12-23T07:48:51.191Z",
+        "executionId": "demo-execution-3",
+        "attemptCount": 1,
+        "executionHistory": [
+          {
+            "executionId": "demo-execution-3",
+            "attempt": 1,
+            "startedAt": "2026-12-23T07:48:51.170Z",
+            "completedAt": "2026-12-23T07:48:51.191Z",
+            "outcome": "succeeded"
+          }
+        ]
+      },
+      {
+        "stepId": "development",
+        "status": "completed",
+        "startedAt": "2026-12-23T07:48:51.199Z",
+        "completedAt": "2026-12-23T07:48:51.222Z",
+        "executionId": "demo-execution-4",
+        "attemptCount": 1,
+        "executionHistory": [
+          {
+            "executionId": "demo-execution-4",
+            "attempt": 1,
+            "startedAt": "2026-12-23T07:48:51.199Z",
+            "completedAt": "2026-12-23T07:48:51.222Z",
+            "outcome": "succeeded"
+          }
+        ]
+      },
+      {
+        "stepId": "qa-validation",
+        "status": "completed",
+        "startedAt": "2026-12-23T07:48:51.232Z",
+        "completedAt": "2026-12-23T07:48:51.239Z",
+        "executionId": "demo-execution-5",
+        "attemptCount": 1,
+        "executionHistory": [
+          {
+            "executionId": "demo-execution-5",
+            "attempt": 1,
+            "startedAt": "2026-12-23T07:48:51.232Z",
+            "completedAt": "2026-12-23T07:48:51.239Z",
+            "outcome": "succeeded"
+          }
+        ]
+      },
+      {
+        "stepId": "security-validation",
+        "status": "completed",
+        "startedAt": "2026-12-23T07:48:51.246Z",
+        "completedAt": "2026-12-23T07:48:51.254Z",
+        "executionId": "demo-execution-6",
+        "attemptCount": 1,
+        "executionHistory": [
+          {
+            "executionId": "demo-execution-6",
+            "attempt": 1,
+            "startedAt": "2026-12-23T07:48:51.246Z",
+            "completedAt": "2026-12-23T07:48:51.254Z",
+            "outcome": "succeeded"
+          }
+        ]
+      },
+      {
+        "stepId": "performance-validation",
+        "status": "completed",
+        "startedAt": "2026-12-23T07:48:51.263Z",
+        "completedAt": "2026-12-23T07:48:51.285Z",
+        "executionId": "demo-execution-7",
+        "attemptCount": 1,
+        "executionHistory": [
+          {
+            "executionId": "demo-execution-7",
+            "attempt": 1,
+            "startedAt": "2026-12-23T07:48:51.263Z",
+            "completedAt": "2026-12-23T07:48:51.285Z",
+            "outcome": "succeeded"
+          }
+        ]
+      },
+      {
+        "stepId": "code-review",
+        "status": "completed",
+        "startedAt": "2026-12-23T07:48:51.295Z",
+        "completedAt": "2026-12-23T07:48:51.316Z",
+        "executionId": "demo-execution-8",
+        "attemptCount": 1,
+        "executionHistory": [
+          {
+            "executionId": "demo-execution-8",
+            "attempt": 1,
+            "startedAt": "2026-12-23T07:48:51.295Z",
+            "completedAt": "2026-12-23T07:48:51.316Z",
+            "outcome": "succeeded"
+          }
+        ]
+      },
+      {
+        "stepId": "release-validation",
+        "status": "completed",
+        "startedAt": "2026-12-23T07:48:51.327Z",
+        "completedAt": "2026-12-23T07:48:51.333Z",
+        "executionId": "demo-execution-9",
+        "attemptCount": 1,
+        "executionHistory": [
+          {
+            "executionId": "demo-execution-9",
+            "attempt": 1,
+            "startedAt": "2026-12-23T07:48:51.327Z",
+            "completedAt": "2026-12-23T07:48:51.333Z",
+            "outcome": "succeeded"
+          }
+        ]
+      },
+      {
+        "stepId": "recovery-documentation",
+        "status": "completed",
+        "startedAt": "2026-12-23T07:48:51.339Z",
+        "completedAt": "2026-12-23T07:48:51.345Z",
+        "executionId": "demo-execution-10",
+        "attemptCount": 1,
+        "executionHistory": [
+          {
+            "executionId": "demo-execution-10",
+            "attempt": 1,
+            "startedAt": "2026-12-23T07:48:51.339Z",
+            "completedAt": "2026-12-23T07:48:51.345Z",
+            "outcome": "succeeded"
+          }
+        ]
+      },
+      {
+        "stepId": "manager-final",
+        "status": "completed",
+        "startedAt": "2026-12-23T07:48:51.351Z",
+        "completedAt": "2026-12-23T07:48:51.362Z",
+        "executionId": "demo-execution-11",
+        "attemptCount": 1,
+        "executionHistory": [
+          {
+            "executionId": "demo-execution-11",
+            "attempt": 1,
+            "startedAt": "2026-12-23T07:48:51.351Z",
+            "completedAt": "2026-12-23T07:48:51.362Z",
+            "outcome": "succeeded"
+          }
+        ]
+      }
+    ],
+    "pendingApprovalId": null,
+    "startedAt": "2026-12-23T07:48:51.049Z",
+    "updatedAt": "2026-12-23T07:48:51.369Z",
+    "completedAt": "2026-12-23T07:48:51.369Z"
+  },
+  "revision": 24,
+  "createdAt": "2026-12-23T07:48:51.049Z",
+  "updatedAt": "2026-12-23T07:48:51.369Z",
+  "latestCheckpoint": null,
+  "executions": [
+    {
+      "execution": {
+        "executionId": "demo-execution-1",
+        "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+        "stepId": "requirements",
+        "agentId": "product-analyst",
+        "correlationId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477-requirements",
+        "attempt": 1,
+        "isRetry": false,
+        "status": "succeeded",
+        "startedAt": "2026-12-23T07:48:51.100Z",
+        "completedAt": "2026-12-23T07:48:51.123Z",
+        "input": {
+          "task": "Add a bounded retry status message",
+          "stepId": "requirements"
+        },
+        "output": {
+          "stepId": "requirements",
+          "task": "[object Object]",
+          "evidence": "deterministic_demo_backend",
+          "findings": [],
+          "verdict": "success"
+        }
+      },
+      "revision": 3
+    },
+    {
+      "execution": {
+        "executionId": "demo-execution-2",
+        "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+        "stepId": "architecture-impact",
+        "agentId": "architecture-impact-analyst",
+        "correlationId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477-architecture-impact",
+        "attempt": 1,
+        "isRetry": false,
+        "status": "succeeded",
+        "startedAt": "2026-12-23T07:48:51.134Z",
+        "completedAt": "2026-12-23T07:48:51.160Z",
+        "input": {
+          "task": "Add a bounded retry status message",
+          "stepId": "architecture-impact"
+        },
+        "output": {
+          "stepId": "architecture-impact",
+          "task": "[object Object]",
+          "evidence": "deterministic_demo_backend",
+          "findings": [],
+          "verdict": "success"
+        }
+      },
+      "revision": 3
+    },
+    {
+      "execution": {
+        "executionId": "demo-execution-3",
+        "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+        "stepId": "manager-plan",
+        "agentId": "engineering-manager",
+        "correlationId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477-manager-plan",
+        "attempt": 1,
+        "isRetry": false,
+        "status": "succeeded",
+        "startedAt": "2026-12-23T07:48:51.170Z",
+        "completedAt": "2026-12-23T07:48:51.191Z",
+        "input": {
+          "task": "Add a bounded retry status message",
+          "stepId": "manager-plan"
+        },
+        "output": {
+          "stepId": "manager-plan",
+          "task": "[object Object]",
+          "evidence": "deterministic_demo_backend",
+          "findings": [],
+          "verdict": "success"
+        }
+      },
+      "revision": 3
+    },
+    {
+      "execution": {
+        "executionId": "demo-execution-4",
+        "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+        "stepId": "development",
+        "agentId": "developer",
+        "correlationId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477-development",
+        "attempt": 1,
+        "isRetry": false,
+        "status": "succeeded",
+        "startedAt": "2026-12-23T07:48:51.199Z",
+        "completedAt": "2026-12-23T07:48:51.222Z",
+        "input": {
+          "task": "Add a bounded retry status message",
+          "stepId": "development"
+        },
+        "output": {
+          "stepId": "development",
+          "task": "[object Object]",
+          "evidence": "deterministic_demo_backend",
+          "findings": [],
+          "verdict": "success"
+        }
+      },
+      "revision": 3
+    },
+    {
+      "execution": {
+        "executionId": "demo-execution-5",
+        "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+        "stepId": "qa-validation",
+        "agentId": "qa-test-intelligence",
+        "correlationId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477-continuation:qa-validation",
+        "attempt": 1,
+        "isRetry": false,
+        "status": "succeeded",
+        "startedAt": "2026-12-23T07:48:51.232Z",
+        "completedAt": "2026-12-23T07:48:51.239Z",
+        "input": {
+          "stepId": "qa-validation"
+        },
+        "output": {
+          "stepId": "qa-validation",
+          "task": "[object Object]",
+          "evidence": "deterministic_demo_backend",
+          "findings": [],
+          "verdict": "success"
+        }
+      },
+      "revision": 3
+    },
+    {
+      "execution": {
+        "executionId": "demo-execution-6",
+        "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+        "stepId": "security-validation",
+        "agentId": "security-red-team",
+        "correlationId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477-continuation:security-validation",
+        "attempt": 1,
+        "isRetry": false,
+        "status": "succeeded",
+        "startedAt": "2026-12-23T07:48:51.246Z",
+        "completedAt": "2026-12-23T07:48:51.254Z",
+        "input": {
+          "stepId": "security-validation"
+        },
+        "output": {
+          "stepId": "security-validation",
+          "task": "[object Object]",
+          "evidence": "deterministic_demo_backend",
+          "findings": [],
+          "verdict": "success"
+        }
+      },
+      "revision": 3
+    },
+    {
+      "execution": {
+        "executionId": "demo-execution-7",
+        "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+        "stepId": "performance-validation",
+        "agentId": "performance-resilience",
+        "correlationId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477-continuation:performance-validation",
+        "attempt": 1,
+        "isRetry": false,
+        "status": "succeeded",
+        "startedAt": "2026-12-23T07:48:51.263Z",
+        "completedAt": "2026-12-23T07:48:51.285Z",
+        "input": {
+          "stepId": "performance-validation"
+        },
+        "output": {
+          "stepId": "performance-validation",
+          "task": "[object Object]",
+          "evidence": "deterministic_demo_backend",
+          "findings": [],
+          "verdict": "success"
+        }
+      },
+      "revision": 3
+    },
+    {
+      "execution": {
+        "executionId": "demo-execution-8",
+        "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+        "stepId": "code-review",
+        "agentId": "code-review-debate",
+        "correlationId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477-continuation:code-review",
+        "attempt": 1,
+        "isRetry": false,
+        "status": "succeeded",
+        "startedAt": "2026-12-23T07:48:51.295Z",
+        "completedAt": "2026-12-23T07:48:51.316Z",
+        "input": {
+          "stepId": "code-review"
+        },
+        "output": {
+          "stepId": "code-review",
+          "task": "[object Object]",
+          "evidence": "deterministic_demo_backend",
+          "findings": [],
+          "verdict": "APPROVE"
+        }
+      },
+      "revision": 3
+    },
+    {
+      "execution": {
+        "executionId": "demo-execution-9",
+        "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+        "stepId": "release-validation",
+        "agentId": "cicd-release",
+        "correlationId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477-continuation:release-validation",
+        "attempt": 1,
+        "isRetry": false,
+        "status": "succeeded",
+        "startedAt": "2026-12-23T07:48:51.327Z",
+        "completedAt": "2026-12-23T07:48:51.333Z",
+        "input": {
+          "stepId": "release-validation"
+        },
+        "output": {
+          "stepId": "release-validation",
+          "task": "[object Object]",
+          "evidence": "deterministic_demo_backend",
+          "findings": [],
+          "verdict": "success"
+        }
+      },
+      "revision": 3
+    },
+    {
+      "execution": {
+        "executionId": "demo-execution-10",
+        "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+        "stepId": "recovery-documentation",
+        "agentId": "recovery-documentation",
+        "correlationId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477-continuation:recovery-documentation",
+        "attempt": 1,
+        "isRetry": false,
+        "status": "succeeded",
+        "startedAt": "2026-12-23T07:48:51.339Z",
+        "completedAt": "2026-12-23T07:48:51.345Z",
+        "input": {
+          "stepId": "recovery-documentation"
+        },
+        "output": {
+          "stepId": "recovery-documentation",
+          "task": "[object Object]",
+          "evidence": "deterministic_demo_backend",
+          "findings": [],
+          "verdict": "success"
+        }
+      },
+      "revision": 3
+    },
+    {
+      "execution": {
+        "executionId": "demo-execution-11",
+        "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+        "stepId": "manager-final",
+        "agentId": "engineering-manager",
+        "correlationId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477-continuation:manager-final",
+        "attempt": 1,
+        "isRetry": false,
+        "status": "succeeded",
+        "startedAt": "2026-12-23T07:48:51.351Z",
+        "completedAt": "2026-12-23T07:48:51.362Z",
+        "input": {
+          "stepId": "manager-final"
+        },
+        "output": {
+          "stepId": "manager-final",
+          "task": "[object Object]",
+          "evidence": "deterministic_demo_backend",
+          "findings": [],
+          "verdict": "success"
+        }
+      },
+      "revision": 3
+    }
+  ],
+  "events": [
+    {
+      "type": "workflow.started",
+      "eventId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477-task",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 1,
+      "timestamp": "2026-12-23T07:48:51.049Z",
+      "payload": {
+        "message": "Add a bounded retry status message"
+      }
+    },
+    {
+      "type": "step.started",
+      "eventId": "demo-execution-1-started",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 2,
+      "timestamp": "2026-12-23T07:48:51.100Z",
+      "payload": {
+        "stepId": "requirements"
+      }
+    },
+    {
+      "type": "step.completed",
+      "eventId": "demo-execution-1-completed",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 3,
+      "timestamp": "2026-12-23T07:48:51.123Z",
+      "payload": {
+        "stepId": "requirements"
+      }
+    },
+    {
+      "type": "step.started",
+      "eventId": "demo-execution-2-started",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 4,
+      "timestamp": "2026-12-23T07:48:51.134Z",
+      "payload": {
+        "stepId": "architecture-impact"
+      }
+    },
+    {
+      "type": "step.completed",
+      "eventId": "demo-execution-2-completed",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 5,
+      "timestamp": "2026-12-23T07:48:51.160Z",
+      "payload": {
+        "stepId": "architecture-impact"
+      }
+    },
+    {
+      "type": "step.started",
+      "eventId": "demo-execution-3-started",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 6,
+      "timestamp": "2026-12-23T07:48:51.170Z",
+      "payload": {
+        "stepId": "manager-plan"
+      }
+    },
+    {
+      "type": "step.completed",
+      "eventId": "demo-execution-3-completed",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 7,
+      "timestamp": "2026-12-23T07:48:51.191Z",
+      "payload": {
+        "stepId": "manager-plan"
+      }
+    },
+    {
+      "type": "step.started",
+      "eventId": "demo-execution-4-started",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 8,
+      "timestamp": "2026-12-23T07:48:51.199Z",
+      "payload": {
+        "stepId": "development"
+      }
+    },
+    {
+      "type": "step.completed",
+      "eventId": "demo-execution-4-completed",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 9,
+      "timestamp": "2026-12-23T07:48:51.222Z",
+      "payload": {
+        "stepId": "development"
+      }
+    },
+    {
+      "type": "step.started",
+      "eventId": "demo-execution-5-started",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 10,
+      "timestamp": "2026-12-23T07:48:51.232Z",
+      "payload": {
+        "stepId": "qa-validation"
+      }
+    },
+    {
+      "type": "step.completed",
+      "eventId": "demo-execution-5-completed",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 11,
+      "timestamp": "2026-12-23T07:48:51.239Z",
+      "payload": {
+        "stepId": "qa-validation"
+      }
+    },
+    {
+      "type": "step.started",
+      "eventId": "demo-execution-6-started",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 12,
+      "timestamp": "2026-12-23T07:48:51.246Z",
+      "payload": {
+        "stepId": "security-validation"
+      }
+    },
+    {
+      "type": "step.completed",
+      "eventId": "demo-execution-6-completed",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 13,
+      "timestamp": "2026-12-23T07:48:51.254Z",
+      "payload": {
+        "stepId": "security-validation"
+      }
+    },
+    {
+      "type": "step.started",
+      "eventId": "demo-execution-7-started",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 14,
+      "timestamp": "2026-12-23T07:48:51.263Z",
+      "payload": {
+        "stepId": "performance-validation"
+      }
+    },
+    {
+      "type": "step.completed",
+      "eventId": "demo-execution-7-completed",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 15,
+      "timestamp": "2026-12-23T07:48:51.285Z",
+      "payload": {
+        "stepId": "performance-validation"
+      }
+    },
+    {
+      "type": "step.started",
+      "eventId": "demo-execution-8-started",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 16,
+      "timestamp": "2026-12-23T07:48:51.295Z",
+      "payload": {
+        "stepId": "code-review"
+      }
+    },
+    {
+      "type": "step.completed",
+      "eventId": "demo-execution-8-completed",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 17,
+      "timestamp": "2026-12-23T07:48:51.316Z",
+      "payload": {
+        "stepId": "code-review"
+      }
+    },
+    {
+      "type": "step.started",
+      "eventId": "demo-execution-9-started",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 18,
+      "timestamp": "2026-12-23T07:48:51.327Z",
+      "payload": {
+        "stepId": "release-validation"
+      }
+    },
+    {
+      "type": "step.completed",
+      "eventId": "demo-execution-9-completed",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 19,
+      "timestamp": "2026-12-23T07:48:51.333Z",
+      "payload": {
+        "stepId": "release-validation"
+      }
+    },
+    {
+      "type": "step.started",
+      "eventId": "demo-execution-10-started",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 20,
+      "timestamp": "2026-12-23T07:48:51.339Z",
+      "payload": {
+        "stepId": "recovery-documentation"
+      }
+    },
+    {
+      "type": "step.completed",
+      "eventId": "demo-execution-10-completed",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 21,
+      "timestamp": "2026-12-23T07:48:51.345Z",
+      "payload": {
+        "stepId": "recovery-documentation"
+      }
+    },
+    {
+      "type": "step.started",
+      "eventId": "demo-execution-11-started",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 22,
+      "timestamp": "2026-12-23T07:48:51.351Z",
+      "payload": {
+        "stepId": "manager-final"
+      }
+    },
+    {
+      "type": "step.completed",
+      "eventId": "demo-execution-11-completed",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 23,
+      "timestamp": "2026-12-23T07:48:51.362Z",
+      "payload": {
+        "stepId": "manager-final"
+      }
+    },
+    {
+      "type": "workflow.completed",
+      "eventId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477-completed",
+      "workflowId": "devguard-engineering-workflow",
+      "workflowRunId": "devguard-demo-cdc83e36-aec3-460c-94e1-c8ac50833477",
+      "sequence": 24,
+      "timestamp": "2026-12-23T07:48:51.369Z",
+      "payload": {
+        "message": "All engineering workflow steps completed"
+      }
+    }
+  ]
+}
