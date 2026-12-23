@@ -103,14 +103,14 @@ describe("OrchestrationTransactionCoordinator", () => {
     execSeed.close();
   }
 
-  it("bootstraps a fresh database to schema version 6 from a file path", () => {
+  it("bootstraps a fresh database to schema version 7 from a file path", () => {
     const coordinator = new OrchestrationTransactionCoordinator(databasePath);
     coordinator.close();
 
     const verify = new DatabaseSync(databasePath, { enableForeignKeyConstraints: true });
     expect(verify.prepare(
       "SELECT schema_version FROM schema_metadata WHERE singleton_id = 1",
-    ).get()?.schema_version).toBe(6);
+    ).get()?.schema_version).toBe(7);
     verify.close();
   });
 

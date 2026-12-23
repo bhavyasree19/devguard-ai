@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { DatabaseSync } from "node:sqlite";
-import { z } from "zod";
+import type { z } from "zod";
 import {
   CheckpointSchema,
   WorkflowDefinitionSchema,
@@ -1541,6 +1541,7 @@ export class SqliteWorkflowStore implements WorkflowStore {
       ...(version >= 4 ? ["workflow_approvals"] : []),
       ...(version >= 5 ? ["retry_override_details"] : []),
       ...(version >= 6 ? ["retry_override_approval_audit"] : []),
+      ...(version >= 7 ? ["simulation_runs", "simulation_candidates", "candidate_validation_results", "human_selection_approvals", "debate_sessions"] : []),
     ];
     assertApplicationTables(database, expectedTables);
 

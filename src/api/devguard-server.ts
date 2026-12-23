@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { join, resolve } from "node:path";
 import { AgentRegistry } from "../orchestration/agent-registry";
 import { registerAllDevguardAgents } from "../orchestration/agent-definitions";
@@ -18,17 +18,17 @@ import {
   CreateSimulationSchema,
   HumanApprovalSchema,
   SimulationStore,
-  SimulationScoringService,
   SimulationWorktreeManager,
   Stage412DebateService,
+  SimulationService,
+  type CandidateGenerationBackend,
 } from "../orchestration/stage-4-12";
-import { validatePatch } from "../orchestration/execution/patch-validator";
-import { randomUUID as stageRandomUUID } from "node:crypto";
 
 export interface DevguardServerOptions {
   readonly port?: number;
   readonly host?: string;
   readonly databasePath?: string;
+  readonly candidateBackend?: CandidateGenerationBackend;
 }
 
 function json(response: ServerResponse, status: number, body: unknown): void {
@@ -40,9 +40,16 @@ function json(response: ServerResponse, status: number, body: unknown): void {
 }
 
 function sendError(response: ServerResponse, error: unknown): void {
-  json(response, 400, {
+  json(response, error instanceof NotFoundError ? 404 : 400, {
     error: error instanceof Error ? error.message : String(error),
   });
+}
+
+class NotFoundError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "NotFoundError";
+  }
 }
 
 async function readJson(request: IncomingMessage): Promise<Record<string, unknown>> {
@@ -51,7 +58,7 @@ async function readJson(request: IncomingMessage): Promise<Record<string, unknow
   for await (const chunk of request) text += chunk;
   if (text.length === 0) return {};
   text = text.replace(/^\uFEFF/, "").trim();
-  if (text.startsWith("\\\"")) text = text.replace(/\\\"/g, "\"");
+  if (text.startsWith('\\"')) text = text.replace(/\\"/g, '"');
   const parsed = JSON.parse(text);
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
     throw new Error("Request body must be a JSON object");
@@ -59,7 +66,10 @@ async function readJson(request: IncomingMessage): Promise<Record<string, unknow
   return parsed as Record<string, unknown>;
 }
 
-export async function startDevguardServer(options: DevguardServerOptions = {}) {
+export async function startDevguardServer(options: DevguardServerOptions = {}): Promise<{
+  readonly server: Server;
+  readonly close: () => Promise<void>;
+}> {
   const port = options.port ?? 4173;
   const host = options.host ?? "127.0.0.1";
   const databasePath = resolve(options.databasePath ?? join(process.cwd(), "runs", "devguard-demo.sqlite"));
@@ -101,6 +111,14 @@ export async function startDevguardServer(options: DevguardServerOptions = {}) {
     backends,
     recoveryReconciler: recovery,
   });
+  const simulationStore = new SimulationStore(transaction.rawDatabase());
+  const simulationWorktrees = new SimulationWorktreeManager(process.cwd());
+  const simulationService = new SimulationService(
+    simulationStore,
+    simulationWorktrees,
+    options.candidateBackend,
+  );
+  const debateService = new Stage412DebateService(simulationStore);
 
   const listWorkflows = () => {
     const rows = transaction.rawDatabase().prepare(`
@@ -135,7 +153,8 @@ export async function startDevguardServer(options: DevguardServerOptions = {}) {
 
   const dashboardPath = resolve(join(process.cwd(), "frontend", "dashboard", "index.html"));
 
-  const server = createServer(async (request, response) => {
+  const server = createServer((request, response) => {
+    void (async () => {
     const url = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`);
     try {
       if (request.method === "GET" && url.pathname === "/") {
@@ -217,6 +236,76 @@ export async function startDevguardServer(options: DevguardServerOptions = {}) {
         return;
       }
 
+      if (request.method === "POST" && url.pathname === "/api/simulations") {
+        const body = await readJson(request);
+        const parsed = CreateSimulationSchema.parse(body);
+        const simulation = await simulationService.create(parsed);
+        json(response, 201, simulation);
+        return;
+      }
+
+      const simulationMatch = url.pathname.match(/^\/api\/simulations\/([^/]+)$/);
+      if (request.method === "GET" && simulationMatch) {
+        const simulationId = decodeURIComponent(simulationMatch[1]);
+        try {
+          json(response, 200, simulationStore.getSimulation(simulationId));
+        } catch (error) {
+          throw new NotFoundError(error instanceof Error ? error.message : "Simulation not found");
+        }
+        return;
+      }
+
+      const simulationCandidatesMatch = url.pathname.match(/^\/api\/simulations\/([^/]+)\/candidates$/);
+      if (request.method === "GET" && simulationCandidatesMatch) {
+        const simulationId = decodeURIComponent(simulationCandidatesMatch[1]);
+        json(response, 200, { candidates: simulationStore.listCandidates(simulationId) });
+        return;
+      }
+
+      const candidateValidationsMatch = url.pathname.match(/^\/api\/simulations\/([^/]+)\/candidates\/([^/]+)\/validations$/);
+      if (request.method === "GET" && candidateValidationsMatch) {
+        const candidateId = decodeURIComponent(candidateValidationsMatch[2]);
+        const candidate = simulationStore.listCandidates(decodeURIComponent(candidateValidationsMatch[1]))
+          .find((item) => item.candidateId === candidateId);
+        if (!candidate) throw new NotFoundError("Candidate not found");
+        json(response, 200, { candidateId, validations: simulationStore.listValidations(candidateId) });
+        return;
+      }
+
+      const candidateRankingsMatch = url.pathname.match(/^\/api\/simulations\/([^/]+)\/rankings$/);
+      if (request.method === "GET" && candidateRankingsMatch) {
+        const simulationId = decodeURIComponent(candidateRankingsMatch[1]);
+        json(response, 200, { rankings: simulationStore.listRankings(simulationId) });
+        return;
+      }
+
+      if (request.method === "POST" && url.pathname === "/api/debates") {
+        const body = await readJson(request);
+        const simulationId = typeof body.simulationId === "string" ? body.simulationId : "";
+        const candidateId = typeof body.candidateId === "string" ? body.candidateId : "";
+        if (!simulationId || !candidateId) throw new Error("simulationId and candidateId are required");
+        json(response, 201, debateService.start(simulationId, candidateId));
+        return;
+      }
+
+      const debateMatch = url.pathname.match(/^\/api\/debates\/([^/]+)$/);
+      if (request.method === "GET" && debateMatch) {
+        const debateId = decodeURIComponent(debateMatch[1]);
+        try {
+          json(response, 200, simulationStore.getDebate(debateId));
+        } catch (error) {
+          throw new NotFoundError(error instanceof Error ? error.message : "Debate not found");
+        }
+        return;
+      }
+
+      if (request.method === "POST" && url.pathname === "/api/selections/approve") {
+        const body = await readJson(request);
+        const parsed = HumanApprovalSchema.parse(body);
+        json(response, 200, simulationStore.recordHumanApproval(parsed));
+        return;
+      }
+
       const workflowMatch = url.pathname.match(/^\/api\/workflows\/([^/]+)$/);
       if (request.method === "GET" && workflowMatch) {
         json(response, 200, workflowDetails(decodeURIComponent(workflowMatch[1])));
@@ -262,7 +351,7 @@ export async function startDevguardServer(options: DevguardServerOptions = {}) {
         const markdown = `# DEVGUARD Evidence Package\n\n` +
           `- Workflow: ${workflowRunId}\n- Status: ${details.state.status}\n- Task: ${task}\n- Mode: deterministic-demo\n\n` +
           `## Completed steps\n\n${details.state.completedStepIds.map((stepId: string) => `- ${stepId}`).join("\n") || "- None"}\n\n` +
-          `## Persisted executions\n\n${details.executions.map(({ execution }: any) => `- ${execution.stepId}: ${execution.status}`).join("\n") || "- None"}\n\n` +
+          `## Persisted executions\n\n${details.executions.map((item: { execution: { stepId: string; status: string } }) => `- ${item.execution.stepId}: ${item.execution.status}`).join("\n") || "- None"}\n\n` +
           `## Limitations\n\n- Deterministic fake backend; no live model evidence.\n- Human approval and production deployment are not authorized.\n`;
         await writeFile(markdownPath, markdown, "utf8");
         json(response, 200, { workflow: details, artifacts: { json: jsonPath, markdown: markdownPath } });
@@ -273,6 +362,7 @@ export async function startDevguardServer(options: DevguardServerOptions = {}) {
     } catch (error) {
       sendError(response, error);
     }
+    })();
   });
 
   await new Promise<void>((resolveStarted, reject) => {

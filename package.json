@@ -27,6 +27,7 @@
     "smoke:stage-4-10:recovery": "tsx scripts/smoke-test-stage-4-10.ts recovery",
     "smoke:stage-4-10:manager": "tsx scripts/smoke-test-stage-4-10.ts manager",
     "smoke:engineering-coordinator": "tsx scripts/smoke-test-engineering-coordinator.ts",
+    "six-hour": "tsx scripts/run-six-hour.ts",
     "retry-approval": "tsx scripts/retry-approval.ts",
     "lint": "eslint src tests scripts/retry-approval.ts",
     "start": "node dist/index.js"

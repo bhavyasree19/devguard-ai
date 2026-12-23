@@ -103,9 +103,27 @@ const signedApprovalMigrationDestination = resolve(
   "migrations",
   "5-to-6.sql",
 );
+const simulationMigrationSource = resolve(
+  projectRoot,
+  "src",
+  "orchestration",
+  "persistence",
+  "migrations",
+  "6-to-7.sql",
+);
+const simulationMigrationDestination = resolve(
+  projectRoot,
+  "dist",
+  "orchestration",
+  "persistence",
+  "migrations",
+  "6-to-7.sql",
+);
 mkdirSync(dirname(approvalMigrationDestination), { recursive: true });
 copyFileSync(approvalMigrationSource, approvalMigrationDestination);
 mkdirSync(dirname(retryOverrideMigrationDestination), { recursive: true });
 copyFileSync(retryOverrideMigrationSource, retryOverrideMigrationDestination);
 mkdirSync(dirname(signedApprovalMigrationDestination), { recursive: true });
 copyFileSync(signedApprovalMigrationSource, signedApprovalMigrationDestination);
+mkdirSync(dirname(simulationMigrationDestination), { recursive: true });
+copyFileSync(simulationMigrationSource, simulationMigrationDestination);

@@ -41,6 +41,20 @@
     <div class="card wide"><h2>Registered agents</h2><div id="agents"></div></div>
     <div class="card wide"><h2>Workflow history</h2><div id="workflows"></div></div>
     <div class="card full"><h2>Current workflow</h2><div id="current"><span class="muted">No workflow selected.</span></div></div>
+    <div class="card full">
+      <h2>Engineering Simulation Lab</h2>
+      <form id="simulationForm">
+        <input id="simulationTask" placeholder="Deterministic simulation task" required>
+        <button>Create simulation</button>
+      </form>
+      <div id="simulationStatus" class="muted">No simulation selected.</div>
+      <div id="simulationResults"></div>
+    </div>
+    <div class="card full">
+      <h2>Developer vs QA Debate</h2>
+      <div id="debateStatus" class="muted">No debate started.</div>
+      <div id="debateResults"></div>
+    </div>
   </section>
 </main>
 <script>
@@ -85,6 +99,72 @@ async function generateEvidence() {
   const result=await api(`/api/workflows/${encodeURIComponent(selectedId)}/evidence`);
   alert(`Evidence generated:\n${result.artifacts.markdown}`);
 }
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  })[character]);
+}
+let selectedSimulationId=null;
+async function createSimulation() {
+  const task=document.getElementById("simulationTask").value.trim();
+  if (!task) return;
+  document.getElementById("simulationStatus").textContent="Loading…";
+  try {
+    const simulation=await api("/api/simulations",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({
+      task,
+      requirements:["Preserve existing behavior"],
+      baseCommit:"working-repository",
+      impactedFiles:["src"],
+      requiredRegressionTests:["npm test"],
+      maxCandidates:1,
+      candidates:[]
+    })});
+    selectedSimulationId=simulation.simulationId;
+    const generationErrors=(simulation.result&&simulation.result.generationErrors)||[];
+    const modelUnavailable=generationErrors.some(error=>error.code==="MODEL_UNAVAILABLE");
+    document.getElementById("simulationStatus").innerHTML=`<span class="${modelUnavailable?'bad':'ok'}">●</span> ${escapeHtml(simulation.simulationId)} · ${escapeHtml(simulation.status)}${modelUnavailable?' · MODEL_UNAVAILABLE':''}`;
+    await refreshSimulation();
+  } catch (error) {
+    document.getElementById("simulationStatus").innerHTML=`<span class="bad">Error:</span> ${escapeHtml(error.message)}`;
+  }
+}
+async function refreshSimulation() {
+  if (!selectedSimulationId) return;
+  try {
+    const [simulation,candidateData,rankings]=await Promise.all([
+      api(`/api/simulations/${encodeURIComponent(selectedSimulationId)}`),
+      api(`/api/simulations/${encodeURIComponent(selectedSimulationId)}/candidates`),
+      api(`/api/simulations/${encodeURIComponent(selectedSimulationId)}/rankings`)
+    ]);
+    const candidates=candidateData.candidates||[];
+    document.getElementById("simulationResults").innerHTML=candidates.length
+      ? `<table><tr><th>Rank</th><th>Candidate</th><th>Status</th><th>Selection</th><th>Actions</th></tr>${rankings.rankings.map(c=>`<tr><td>${c.rank||"—"}</td><td>${escapeHtml(c.description)}</td><td>${escapeHtml(c.executionStatus)}</td><td>${escapeHtml(c.selectionStatus)}</td><td><button class="secondary" onclick="startDebate('${escapeHtml(c.candidateId)}')">Start debate</button></td></tr>`).join("")}</table>`
+      : '<span class="muted">No genuine model candidates were supplied. The backend reports this limitation explicitly; no fake candidate comparison is shown.</span>';
+  } catch (error) {
+    document.getElementById("simulationStatus").innerHTML=`<span class="bad">Error:</span> ${escapeHtml(error.message)}`;
+  }
+}
+async function startDebate(candidateId) {
+  if (!selectedSimulationId) return;
+  document.getElementById("debateStatus").textContent="Loading…";
+  try {
+    const debate=await api("/api/debates",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({
+      simulationId:selectedSimulationId,candidateId
+    })});
+    await showDebate(debate.debateId);
+  } catch (error) {
+    document.getElementById("debateStatus").innerHTML=`<span class="bad">Error:</span> ${escapeHtml(error.message)}`;
+  }
+}
+async function showDebate(debateId) {
+  const debate=await api(`/api/debates/${encodeURIComponent(debateId)}`);
+  document.getElementById("debateStatus").innerHTML=`<span class="ok">●</span> ${escapeHtml(debate.debateId)} · ${escapeHtml(debate.status)}`;
+  document.getElementById("debateResults").innerHTML=`<p><strong>Verdict:</strong> ${escapeHtml(debate.verdict.finalStatus)} · <strong>Human review:</strong> ${debate.verdict.humanReviewRequired?"Required":"Not required"}</p><pre>${escapeHtml(JSON.stringify(debate.transcript,null,2))}</pre>`;
+}
+document.getElementById("simulationForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  await createSimulation();
+});
 document.getElementById("workflowForm").addEventListener("submit",async event=>{
   event.preventDefault();
   const task=document.getElementById("task").value;

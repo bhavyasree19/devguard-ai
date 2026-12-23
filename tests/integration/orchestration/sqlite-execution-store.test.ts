@@ -166,7 +166,7 @@ describe("SqliteExecutionStore integration", () => {
     store.close();
   });
 
-  it("rejects opening a database that is not schema version 6", () => {
+  it("rejects opening a database that is not schema version 7", () => {
     const downgradePath = join(temporaryDirectory, "v1.db");
     const workflowStore = new SqliteWorkflowStore(downgradePath);
     workflowStore.close();

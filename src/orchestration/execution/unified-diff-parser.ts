@@ -187,6 +187,7 @@ export function parseUnifiedDiff(diffText: string): DiffParseResult {
 
         let oldRemaining = oldCount;
         let newRemaining = newCount;
+        let hasChange = false;
         while (cursor < lines.length && (oldRemaining > 0 || newRemaining > 0)) {
           const bodyLine = lines[cursor];
           if (bodyLine.startsWith("\\")) {
@@ -198,8 +199,10 @@ export function parseUnifiedDiff(diffText: string): DiffParseResult {
             newRemaining -= 1;
           } else if (bodyLine.startsWith("-")) {
             oldRemaining -= 1;
+            hasChange = true;
           } else if (bodyLine.startsWith("+")) {
             newRemaining -= 1;
+            hasChange = true;
           } else {
             return fail(
               "malformed_header",
@@ -210,6 +213,9 @@ export function parseUnifiedDiff(diffText: string): DiffParseResult {
         }
         if (oldRemaining !== 0 || newRemaining !== 0) {
           return fail("malformed_header", `Hunk "${hunkMatch[0]}" ended before its declared line count was satisfied`);
+        }
+        if (!hasChange) {
+          return fail("malformed_header", `Hunk "${hunkMatch[0]}" contains no added or removed lines`);
         }
         // A "\ No newline at end of file" marker legitimately follows the
         // very last counted line of a hunk (for either side, or both) —

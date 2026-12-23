@@ -111,6 +111,41 @@ describe("parseUnifiedDiff", () => {
     );
   });
 
+  it("rejects an incorrect hunk count rather than consuming the next header as body", () => {
+    expectFailure(
+      ["--- a/x.txt", "+++ b/x.txt", "@@ -1,2 +1 @@", "-old", "+new"].join("\n"),
+      "malformed_header",
+    );
+  });
+
+  it("rejects a blank line inside the declared hunk body", () => {
+    expectFailure(
+      ["--- a/x.txt", "+++ b/x.txt", "@@ -1,2 +1,2 @@", " context", "", "-old", "+new"].join("\n"),
+      "malformed_header",
+    );
+  });
+
+  it("rejects a context-only hunk with no actual change", () => {
+    expectFailure(
+      ["diff --git a/x.txt b/x.txt", "--- a/x.txt", "+++ b/x.txt", "@@ -1,2 +1,2 @@", " context", " unchanged"].join("\n"),
+      "malformed_header",
+    );
+  });
+
+  it("rejects a truncated hunk", () => {
+    expectFailure(
+      ["--- a/x.txt", "+++ b/x.txt", "@@ -1,2 +1,2 @@", " context", "-old"].join("\n"),
+      "malformed_header",
+    );
+  });
+
+  it("rejects prose before an otherwise valid unified diff", () => {
+    expectFailure(
+      ["Here is your patch:", "--- a/x.txt", "+++ b/x.txt", "@@ -1 +1 @@", "-old", "+new"].join("\n"),
+      "malformed_header",
+    );
+  });
+
   it("rejects a file section with no hunks at all", () => {
     expectFailure(["--- a/x.txt", "+++ b/x.txt", "--- a/y.txt", "+++ b/y.txt", "@@ -1 +1 @@", "-a", "+b"].join("\n"), "malformed_header");
   });
