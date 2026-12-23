@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { ARCHITECTURE_ANALYST_AGENT_ID } from "./agent-definitions";
 import { AgentNotFoundError, AgentRegistry } from "./agent-registry";
 import { AgentExecutionManager } from "./agent-execution-manager";
 import { transitionStep, UnknownStep } from "./workflow-state-machine";
@@ -8,7 +9,11 @@ import type {
   WorkflowState,
 } from "./contracts/workflow";
 import type { WorkflowEvent } from "./contracts/events";
-import type { AgentExecution, ExecutionJsonValue } from "./execution/execution-contracts";
+import type {
+  AgentExecution,
+  AgentExecutionError,
+  ExecutionJsonValue,
+} from "./execution/execution-contracts";
 import {
   OrchestrationTransactionCoordinator,
   type OrchestrationTransactionContext,
@@ -38,6 +43,47 @@ export class ApprovalPendingError extends WorkflowExecutionOrchestratorError {
     this.name = "ApprovalPendingError";
     this.workflowRunId = workflowRunId;
     this.pendingApprovalId = pendingApprovalId;
+  }
+}
+
+export class RetryLimitExceededError extends WorkflowExecutionOrchestratorError {
+  readonly workflowRunId: WorkflowRunId;
+  readonly stepId: string;
+  readonly attemptCount: number;
+  readonly maxAttempts: number;
+
+  constructor(
+    workflowRunId: WorkflowRunId,
+    stepId: string,
+    attemptCount: number,
+    maxAttempts: number,
+  ) {
+    super(
+      "RETRY_LIMIT_EXCEEDED",
+      `Step "${stepId}" in workflow run "${workflowRunId}" has used ${attemptCount} of ${maxAttempts} allowed attempts`,
+    );
+    this.name = "RetryLimitExceededError";
+    this.workflowRunId = workflowRunId;
+    this.stepId = stepId;
+    this.attemptCount = attemptCount;
+    this.maxAttempts = maxAttempts;
+  }
+}
+
+export class InvalidRemediationReasonError extends WorkflowExecutionOrchestratorError {
+  constructor() {
+    super("INVALID_REMEDIATION_REASON", "A non-empty remediationReason is required for every retry");
+    this.name = "InvalidRemediationReasonError";
+  }
+}
+
+export class UnexpectedRetryOverrideError extends WorkflowExecutionOrchestratorError {
+  constructor() {
+    super(
+      "UNEXPECTED_RETRY_OVERRIDE",
+      "A retry override may be used only after the configured attempt limit is exhausted",
+    );
+    this.name = "UnexpectedRetryOverrideError";
   }
 }
 
@@ -75,10 +121,20 @@ export interface CompleteStepExecutionInput {
   completedAt?: string;
 }
 
+export interface FailStepExecutionInput {
+  workflowRunId: WorkflowRunId;
+  stepId: string;
+  executionId: string;
+  error: AgentExecutionError;
+  failedAt?: string;
+}
+
 export interface RetryStepExecutionInput {
   workflowRunId: WorkflowRunId;
   stepId: string;
   correlationId: string;
+  remediationReason: string;
+  retryOverrideId?: string;
   input: ExecutionJsonValue;
   executionId?: string;
   retriedAt?: string;
@@ -262,21 +318,152 @@ export class WorkflowExecutionOrchestrator {
     });
   }
 
+  failStepExecution(input: FailStepExecutionInput): StepExecutionResult {
+    return this.coordinator.runInTransaction((ctx) => {
+      const record = ctx.workflow.getWorkflowState(input.workflowRunId);
+      const step = record.definition.steps.find((candidate) => candidate.id === input.stepId);
+      if (!step) throw new UnknownStep(input.stepId);
+
+      const stored = ctx.execution.getExecution(input.executionId);
+      const execution = stored.execution;
+      if (execution.workflowRunId !== input.workflowRunId) {
+        throw new ExecutionWorkflowStepMismatchError(
+          input.executionId,
+          input.workflowRunId,
+          input.stepId,
+          `execution belongs to workflow run "${execution.workflowRunId}"`,
+        );
+      }
+      if (execution.stepId !== input.stepId) {
+        throw new ExecutionWorkflowStepMismatchError(
+          input.executionId,
+          input.workflowRunId,
+          input.stepId,
+          `execution belongs to step "${execution.stepId}"`,
+        );
+      }
+      const stepState = record.state.stepStates.find(
+        (candidate) => candidate.stepId === input.stepId,
+      );
+      if (!stepState || stepState.executionId !== input.executionId) {
+        throw new ExecutionWorkflowStepMismatchError(
+          input.executionId,
+          input.workflowRunId,
+          input.stepId,
+          `step's current execution is "${stepState?.executionId ?? "none"}"`,
+        );
+      }
+
+      const manager = new AgentExecutionManager(this.registry, ctx.execution);
+      const failedAt = input.failedAt ?? this.clock();
+      // AgentExecutionManager.failExecution requires the execution to currently be
+      // "running"; a terminal execution (succeeded/failed/cancelled) throws
+      // InvalidExecutionTransitionError here, before any state is mutated.
+      const failed = manager.failExecution(input.executionId, input.error, failedAt);
+
+      const newState = transitionStep(
+        record.definition,
+        record.state,
+        input.stepId,
+        "failed",
+        failedAt,
+        { errorSummary: input.error.message },
+      );
+
+      const sequence = nextEventSequence(ctx, input.workflowRunId);
+      const event: WorkflowEvent = {
+        type: "step.failed",
+        eventId: `${input.executionId}-failed`,
+        workflowId: record.definition.id,
+        workflowRunId: input.workflowRunId,
+        sequence,
+        timestamp: failedAt,
+        payload: {
+          stepId: input.stepId,
+          errorCode: input.error.code,
+          message: input.error.message,
+        },
+      };
+
+      const persisted = ctx.workflow.executeTransaction({
+        workflowRunId: input.workflowRunId,
+        expectedRevision: record.revision,
+        expectedNextSequence: sequence,
+        state: newState,
+        events: [event],
+      });
+
+      return { workflowState: persisted.state, execution: failed };
+    });
+  }
+
   retryStepExecution(input: RetryStepExecutionInput): StepExecutionResult {
     return this.coordinator.runInTransaction((ctx) => {
       const record = ctx.workflow.getWorkflowState(input.workflowRunId);
       const step = record.definition.steps.find((candidate) => candidate.id === input.stepId);
       if (!step) throw new UnknownStep(input.stepId);
 
-      if (!this.registry.has(step.agentId)) {
-        throw new AgentNotFoundError(step.agentId);
-      }
+      const agentDefinition = this.registry.get(step.agentId);
       if (record.state.pendingApprovalId !== null) {
         throw new ApprovalPendingError(input.workflowRunId, record.state.pendingApprovalId);
       }
+      const remediationReason = typeof input.remediationReason === "string"
+        ? input.remediationReason.trim()
+        : "";
+      if (!remediationReason) throw new InvalidRemediationReasonError();
+
+      const stepState = record.state.stepStates.find((candidate) => candidate.stepId === input.stepId);
+      let retryOverrideId: string | undefined;
+      let retryStartedAt: string | undefined;
+      if (stepState?.status === "failed") {
+        const latestPersistedAttempt = ctx.execution.listExecutionsByWorkflow(input.workflowRunId)
+          .filter(({ execution }) => execution.stepId === input.stepId)
+          .reduce((latest, { execution }) => Math.max(latest, execution.attempt), 0);
+        if (latestPersistedAttempt >= agentDefinition.executionPolicy.maxAttempts) {
+          if (!input.retryOverrideId) {
+            throw new RetryLimitExceededError(
+              input.workflowRunId,
+              input.stepId,
+              latestPersistedAttempt,
+              agentDefinition.executionPolicy.maxAttempts,
+            );
+          }
+          const failedExecutionId = stepState.executionId;
+          if (!failedExecutionId) {
+            throw new RetryLimitExceededError(
+              input.workflowRunId,
+              input.stepId,
+              latestPersistedAttempt,
+              agentDefinition.executionPolicy.maxAttempts,
+            );
+          }
+          if (step.agentId !== ARCHITECTURE_ANALYST_AGENT_ID ||
+            agentDefinition.executionPolicy.maxAttempts !== 1) {
+            throw new WorkflowExecutionOrchestratorError(
+              "RETRY_OVERRIDE_SCOPE_MISMATCH",
+              "The one-time override is restricted to the Architecture Analyst with maxAttempts 1",
+            );
+          }
+          retryStartedAt = input.retriedAt ?? this.clock();
+          ctx.retryOverrides.consumeRetryOverride({
+            overrideId: input.retryOverrideId,
+            workflowRunId: input.workflowRunId,
+            failedExecutionId,
+            agentId: ARCHITECTURE_ANALYST_AGENT_ID,
+            originalConfiguredMaximumAttempts: 1,
+            remediationReason,
+            consumedAt: retryStartedAt,
+          });
+          retryOverrideId = input.retryOverrideId;
+        } else if (input.retryOverrideId) {
+          throw new UnexpectedRetryOverrideError();
+        }
+      } else if (input.retryOverrideId) {
+        throw new UnexpectedRetryOverrideError();
+      }
 
       const executionId = input.executionId ?? this.generateExecutionId();
-      const retriedAt = input.retriedAt ?? this.clock();
+      const retriedAt = retryStartedAt ?? input.retriedAt ?? this.clock();
 
       const newState = transitionStep(
         record.definition,
@@ -302,6 +489,8 @@ export class WorkflowExecutionOrchestrator {
         attempt: entry.attempt,
         isRetry: true,
         parentExecutionId: entry.parentExecutionId,
+        remediationReason,
+        retryOverrideId,
         input: input.input,
       });
       const started = manager.startExecution(executionId, retriedAt);

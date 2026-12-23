@@ -160,13 +160,13 @@ describe("SqliteExecutionStore integration", () => {
     rmSync(temporaryDirectory, { recursive: true, force: true });
   });
 
-  it("opens a fresh version-3 database initialized by SqliteWorkflowStore", () => {
+  it("opens a fresh version-6 database initialized by SqliteWorkflowStore", () => {
     const store = new SqliteExecutionStore(databasePath);
     expect(store.listRecoverableExecutions()).toEqual([]);
     store.close();
   });
 
-  it("rejects opening a database that is not schema version 3", () => {
+  it("rejects opening a database that is not schema version 6", () => {
     const downgradePath = join(temporaryDirectory, "v1.db");
     const workflowStore = new SqliteWorkflowStore(downgradePath);
     workflowStore.close();

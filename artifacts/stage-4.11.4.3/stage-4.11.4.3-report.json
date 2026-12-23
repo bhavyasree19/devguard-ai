@@ -1,0 +1,332 @@
+{
+  "stage": "4.11.4.3",
+  "startedAt": "2026-12-23T03:58:57.169Z",
+  "finishedAt": "2026-12-23T03:59:50.639Z",
+  "activeDatabase": "C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-ai\\artifacts\\stage-4.11.4.2.8\\engineering-recovery-approval-copy-v6.sqlite",
+  "workflowRunId": "stage-4-11-4-pull-the-plug-20261222211312-5dbe7288",
+  "approvalRequestId": "1ee7b83c-49af-4e14-b143-87ec0a6a74b4",
+  "auditEventId": "0c4eaffa-0eb2-4aac-bf6d-6512141b8516",
+  "trustedKeyFingerprint": "ed25519-sha256:da5eb27b2ca33262eb5b8c8de25a8d8f3cfc97a99ec568adc748603c3daf6f88",
+  "originalDbShaBefore": "4c12e3375ec6f23daaed633caa3e89fe7b776fd934e9f6e695b09fbfa72042b5",
+  "originalDbShaAfter": "4c12e3375ec6f23daaed633caa3e89fe7b776fd934e9f6e695b09fbfa72042b5",
+  "preflight": [
+    {
+      "name": "1 v6 database exists",
+      "passed": true,
+      "detail": "C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-ai\\artifacts\\stage-4.11.4.2.8\\engineering-recovery-approval-copy-v6.sqlite"
+    },
+    {
+      "name": "0 active DB is not the original retained DB",
+      "passed": true,
+      "detail": "distinct files"
+    },
+    {
+      "name": "2 schema version is 6",
+      "passed": true,
+      "detail": "6"
+    },
+    {
+      "name": "sqlite integrity_check",
+      "passed": true,
+      "detail": "[{\"integrity_check\":\"ok\"}]"
+    },
+    {
+      "name": "sqlite foreign_key_check",
+      "passed": true,
+      "detail": "0 violations"
+    },
+    {
+      "name": "5 workflow ID matches",
+      "passed": true,
+      "detail": "stage-4-11-4-pull-the-plug-20261222211312-5dbe7288"
+    },
+    {
+      "name": "6 Product Analyst succeeded",
+      "passed": true,
+      "detail": "succeeded"
+    },
+    {
+      "name": "7+9 Architecture attempt 1 failed, exact ID",
+      "passed": true,
+      "detail": "failed attempt 1"
+    },
+    {
+      "name": "8 no Architecture attempt 2",
+      "passed": true,
+      "detail": "count=1 max attempt=1"
+    },
+    {
+      "name": "10 maxAttempts is 1",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "name": "11+12 signature valid, key active/scoped/unrevoked, unexpired",
+      "passed": true,
+      "detail": "ed25519-sha256:da5eb27b2ca33262eb5b8c8de25a8d8f3cfc97a99ec568adc748603c3daf6f88 expires 2026-12-24T03:50:16.859Z"
+    },
+    {
+      "name": "13 payload bound to workflow, execution, failure, reason, allowance",
+      "passed": true,
+      "detail": "all payload fields compared with persisted failure"
+    },
+    {
+      "name": "16 payload has no DB path/identity binding",
+      "passed": true,
+      "detail": "payload contains no file path"
+    },
+    {
+      "name": "14 nonce/signature not replayed (single audit row, matches signed file)",
+      "passed": true,
+      "detail": "1 audit row(s)"
+    },
+    {
+      "name": "14b nonce unique",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "name": "11b approval outcome approved",
+      "passed": true,
+      "detail": "approved"
+    },
+    {
+      "name": "15 override unused",
+      "passed": true,
+      "detail": "consumed=0"
+    },
+    {
+      "name": "15b override scoped to failed execution, limits",
+      "passed": true,
+      "detail": "scope row matches"
+    },
+    {
+      "name": "15c exactly one override",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "name": "12b trusted-key provisioning audit event present",
+      "passed": true,
+      "detail": "0c4eaffa-0eb2-4aac-bf6d-6512141b8516"
+    },
+    {
+      "name": "17 original retained DB SHA-256 matches recorded value",
+      "passed": true,
+      "detail": "4c12e3375ec6f23daaed633caa3e89fe7b776fd934e9f6e695b09fbfa72042b5"
+    },
+    {
+      "name": "17b original failure evidence hash",
+      "passed": true,
+      "detail": "b1c414caaf708d83a1b8f223d89647b1c37331e7479958f20212b3a7014c3b10"
+    }
+  ],
+  "runError": null,
+  "retryResult": {
+    "executionId": "7e43e3ee-7da2-4897-9caf-25532a4c48a3",
+    "status": "succeeded"
+  },
+  "postVerification": {
+    "checks": [
+      {
+        "name": "approval remains approved",
+        "passed": true,
+        "detail": "approved"
+      },
+      {
+        "name": "signature/nonce/audit metadata intact",
+        "passed": true,
+        "detail": "1 row"
+      },
+      {
+        "name": "override consumed exactly once",
+        "passed": true,
+        "detail": "consumed_at=2026-12-23T03:58:57.184Z"
+      },
+      {
+        "name": "exactly one retry (2 Architecture rows)",
+        "passed": true,
+        "detail": "2 rows"
+      },
+      {
+        "name": "retry ID differs from original",
+        "passed": true,
+        "detail": "7e43e3ee-7da2-4897-9caf-25532a4c48a3"
+      },
+      {
+        "name": "retry attempt is 2",
+        "passed": true,
+        "detail": "2"
+      },
+      {
+        "name": "retry parent is original failed execution",
+        "passed": true,
+        "detail": "99eae1ef-8744-4063-b0fa-f0094097b20e"
+      },
+      {
+        "name": "retry carries override ID and remediation reason",
+        "passed": true,
+        "detail": "matches"
+      },
+      {
+        "name": "no third attempt",
+        "passed": true,
+        "detail": "max attempt 2"
+      },
+      {
+        "name": "original failed + Product Analyst records unchanged",
+        "passed": true,
+        "detail": "{\"60ba25f7-395a-4fc8-8f6c-5b6b9cf59551\":\"d5db58bffad180a6778656053d8cca461a017618bbc3125cd3a67d43776f5c25\",\"99eae1ef-8744-4063-b0fa-f0094097b20e\":\"bcc02efa893189487e5da002aa64e4c143ec8a03696ed4378635d12132cf3bba\"}"
+      },
+      {
+        "name": "original failure evidence hash unchanged",
+        "passed": true,
+        "detail": "b1c414caaf708d83a1b8f223d89647b1c37331e7479958f20212b3a7014c3b10"
+      },
+      {
+        "name": "workflow state consistent with execution outcome",
+        "passed": true,
+        "detail": "retry=succeeded step=completed attemptCount=2"
+      },
+      {
+        "name": "sqlite integrity_check",
+        "passed": true,
+        "detail": "[{\"integrity_check\":\"ok\"}]"
+      },
+      {
+        "name": "sqlite foreign_key_check",
+        "passed": true,
+        "detail": "0 violations"
+      }
+    ],
+    "facts": {
+      "retryStatus": "succeeded",
+      "retryJson": {
+        "executionId": "7e43e3ee-7da2-4897-9caf-25532a4c48a3",
+        "workflowRunId": "stage-4-11-4-pull-the-plug-20261222211312-5dbe7288",
+        "stepId": "architecture-impact",
+        "agentId": "architecture-impact-analyst",
+        "parentExecutionId": "99eae1ef-8744-4063-b0fa-f0094097b20e",
+        "correlationId": "stage-4-11-4-pull-the-plug-20261222211312-5dbe7288:architecture-analyst",
+        "attempt": 2,
+        "isRetry": true,
+        "remediationReason": "Architecture repository-grounding defect was corrected after the original failed attempt. Human authorization granted for one additional validation attempt.",
+        "retryOverrideId": "1ee7b83c-49af-4e14-b143-87ec0a6a74b4",
+        "status": "succeeded",
+        "startedAt": "2026-12-23T03:58:57.184Z",
+        "completedAt": "2026-12-23T03:59:50.610Z",
+        "input": "Validate a password reset token without throwing. Return false for missing, non-string, blank, or invalid tokens. Return false for non-finite expiry and current-time values. Return true only when the token is valid and expiresAt is greater than now.",
+        "output": {
+          "requirementId": "7e43e3ee-7da2-4897-9caf-25532a4c48a3",
+          "repository": {
+            "root": ".",
+            "scannedAt": "2026-12-23T03:58:57.232Z",
+            "fileCount": 3,
+            "moduleCount": 2,
+            "testCount": 1
+          },
+          "discoveredModules": [
+            {
+              "id": "package.json",
+              "kind": "config",
+              "sizeBytes": 139
+            },
+            {
+              "id": "src/password-reset.js",
+              "kind": "source",
+              "sizeBytes": 295
+            },
+            {
+              "id": "tests/password-reset.test.js",
+              "kind": "test",
+              "sizeBytes": 260
+            }
+          ],
+          "dependencyEdges": [
+            {
+              "from": "tests/password-reset.test.js",
+              "to": "src/password-reset.js"
+            }
+          ],
+          "unresolvedImports": [
+            {
+              "from": "tests/password-reset.test.js",
+              "specifier": "vitest",
+              "reason": "external_package"
+            }
+          ],
+          "circularDependencies": [],
+          "impactedFiles": [],
+          "impactedModules": [],
+          "relatedTests": [
+            {
+              "testId": "tests/password-reset.test.js",
+              "moduleIds": [
+                "src/password-reset.js"
+              ]
+            }
+          ],
+          "untestedModules": [],
+          "coverage": {
+            "available": false,
+            "modules": [],
+            "detail": "No LCOV report found at \"C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-ai\\artifacts\\stage-4.11.4\\repository-20261222211312-5dbe7288\\coverage\\lcov.info\""
+          },
+          "regressionRisks": [],
+          "recommendedValidationSteps": [
+            "Write unit tests for the password reset token validation function to cover all specified conditions."
+          ],
+          "narrativeSummary": "No modules are marked as impacted, so there are no current risks to address. However, it is recommended to add comprehensive unit tests to ensure the function behaves as expected under various conditions.",
+          "confidence": 1,
+          "evidenceReferences": [
+            "Validate a password reset token without throwing. Return false for missing, non-string, blank, or invalid tokens. Return false for non-finite expiry and current-time values. Return true only when the token is valid and expiresAt is greater than now."
+          ]
+        }
+      },
+      "workflowState": {
+        "status": "running",
+        "nextStepId": "interrupted-analysis",
+        "completedStepIds": [
+          "requirements",
+          "architecture-impact"
+        ]
+      },
+      "archStep": {
+        "stepId": "architecture-impact",
+        "status": "completed",
+        "startedAt": "2026-12-23T03:58:57.184Z",
+        "completedAt": "2026-12-23T03:59:50.610Z",
+        "executionId": "7e43e3ee-7da2-4897-9caf-25532a4c48a3",
+        "attemptCount": 2,
+        "executionHistory": [
+          {
+            "executionId": "99eae1ef-8744-4063-b0fa-f0094097b20e",
+            "attempt": 1,
+            "startedAt": "2026-12-22T21:14:49.716Z",
+            "completedAt": "2026-12-22T21:16:06.153Z",
+            "outcome": "failed"
+          },
+          {
+            "executionId": "7e43e3ee-7da2-4897-9caf-25532a4c48a3",
+            "attempt": 2,
+            "startedAt": "2026-12-23T03:58:57.184Z",
+            "completedAt": "2026-12-23T03:59:50.610Z",
+            "outcome": "succeeded",
+            "parentExecutionId": "99eae1ef-8744-4063-b0fa-f0094097b20e"
+          }
+        ]
+      },
+      "originalDbShaAfter": "4c12e3375ec6f23daaed633caa3e89fe7b776fd934e9f6e695b09fbfa72042b5"
+    }
+  },
+  "grounding": {
+    "passed": true,
+    "notes": [
+      "discoveredModules == graph (3 ids, exact match)",
+      "impactedFiles == deterministic impact analysis",
+      "impactedModules == deterministic impact analysis",
+      "every regression-risk moduleId is in the exact impacted set"
+    ],
+    "error": null
+  }
+}

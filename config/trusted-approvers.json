@@ -1,0 +1,36 @@
+{
+  "registryVersion": 2,
+  "approvers": [
+    {
+      "keyId": "ed25519-sha256:da5eb27b2ca33262eb5b8c8de25a8d8f3cfc97a99ec568adc748603c3daf6f88",
+      "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAfRVq9c2EfBy9R9ybqAiXjy5DUpDQPrFR7tS68nt0G34=\n-----END PUBLIC KEY-----",
+      "algorithm": "Ed25519",
+      "status": "active",
+      "provisioningAuthorizationReference": "self-sent-email-no-subject-bhavyasri.chennamsetty@gmail.com-2026-12-23T09:18+05:30",
+      "authorizedBy": "Bhavya-Sree-Chennamsetty-project-owner-self-authorized-hackathon-demo",
+      "provisionedAt": "2026-12-23T09:20:06+05:30",
+      "fingerprintVerificationMethod": "sha256-spki-cross-check-over-independent-channel",
+      "fingerprintVerificationReference": "same-self-sent-email-opened-and-compared-self-verified-not-independent",
+      "fingerprintVerifiedAt": "2026-12-23T09:20:04+05:30",
+      "scope": "devguard:human-retry-approvals",
+      "revokedAt": null,
+      "revocationReason": null,
+      "validFrom": "2026-12-23T09:20:06+05:30",
+      "expiresAt": null
+    }
+  ],
+  "auditEvents": [
+    {
+      "eventId": "0c4eaffa-0eb2-4aac-bf6d-6512141b8516",
+      "eventType": "provisioned",
+      "keyId": "ed25519-sha256:da5eb27b2ca33262eb5b8c8de25a8d8f3cfc97a99ec568adc748603c3daf6f88",
+      "authorizationReference": "self-sent-email-no-subject-bhavyasri.chennamsetty@gmail.com-2026-12-23T09:18+05:30",
+      "authorizedBy": "Bhavya-Sree-Chennamsetty-project-owner-self-authorized-hackathon-demo",
+      "fingerprintVerificationReference": "same-self-sent-email-opened-and-compared-self-verified-not-independent",
+      "occurredAt": "2026-12-23T09:20:06+05:30",
+      "previousStatus": "absent",
+      "resultingStatus": "active",
+      "reason": null
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "stage": "4.11.5 Phase A",
+  "status": "FAILED_AT_PRODUCT_ANALYST",
+  "workflowRunId": "engineering-acceptance-4-11-5-20261223042221-deae32a9",
+  "database": "C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-ai\\artifacts\\stage-4.11.5\\engineering-acceptance-attempt-1.sqlite",
+  "worktree": "C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-stage-4-11-5-worktree-20261223042221-deae32a9",
+  "repository": "C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-ai\\artifacts\\stage-4.11.5\\repository-20261223042221-deae32a9",
+  "branch": "devguard-stage-4-11-5-20261223042221-deae32a9",
+  "executions": [
+    {
+      "stepId": "requirements",
+      "agentId": "product-analyst",
+      "executionId": "ae5bbfde-d83a-4bba-a401-4ca64ff760d6",
+      "status": "failed",
+      "attempt": 1,
+      "startedAt": "2026-12-23T04:22:22.623Z",
+      "completedAt": "2026-12-23T04:24:18.309Z",
+      "error": {
+        "code": "UNGROUNDED_EVIDENCE",
+        "message": "1 evidenceReferences entry do not appear verbatim in the original requirement text: [\"When now is supplied, compare expiresAt against that supplied value; do not compare it against Date.now.\"]"
+      }
+    }
+  ],
+  "workflow": {
+    "status": "running",
+    "revision": 3,
+    "nextStepId": null,
+    "completedStepIds": [],
+    "stepStates": [
+      {
+        "stepId": "requirements",
+        "status": "failed",
+        "attemptCount": 1
+      },
+      {
+        "stepId": "architecture-impact",
+        "status": "pending",
+        "attemptCount": 0
+      },
+      {
+        "stepId": "manager-plan",
+        "status": "pending",
+        "attemptCount": 0
+      },
+      {
+        "stepId": "development",
+        "status": "pending",
+        "attemptCount": 0
+      },
+      {
+        "stepId": "qa-validation",
+        "status": "pending",
+        "attemptCount": 0
+      },
+      {
+        "stepId": "security-validation",
+        "status": "pending",
+        "attemptCount": 0
+      },
+      {
+        "stepId": "performance-validation",
+        "status": "pending",
+        "attemptCount": 0
+      },
+      {
+        "stepId": "code-review",
+        "status": "pending",
+        "attemptCount": 0
+      },
+      {
+        "stepId": "release-validation",
+        "status": "pending",
+        "attemptCount": 0
+      },
+      {
+        "stepId": "recovery-documentation",
+        "status": "pending",
+        "attemptCount": 0
+      },
+      {
+        "stepId": "manager-final",
+        "status": "pending",
+        "attemptCount": 0
+      }
+    ]
+  },
+  "reopenVerification": {
+    "integrity": [
+      {
+        "integrity_check": "ok"
+      }
+    ],
+    "foreignKeyViolations": 0,
+    "schemaReopenedReadOnly": true
+  },
+  "notStarted": {
+    "architecture": true,
+    "managerPlan": true,
+    "developer": true,
+    "downstream": true
+  },
+  "approvalRowsPersisted": 0,
+  "retryOverridesCreated": 0,
+  "events": [
+    {
+      "event_type": "step.started",
+      "sequence": 1,
+      "timestamp": "2026-12-23T04:22:22.623Z"
+    },
+    {
+      "event_type": "step.failed",
+      "sequence": 2,
+      "timestamp": "2026-12-23T04:24:18.309Z"
+    }
+  ],
+  "sonar": {
+    "status": "NOT_RUN",
+    "reason": "Upload disabled by design: SONAR_TOKEN/PROJECT_KEY/ORGANIZATION removed from process.env before the release backend; the task would otherwise analyze the disposable repo into the real bhavyasree19 project. Token never read or printed."
+  },
+  "safety": {
+    "commits": 0,
+    "pushes": 0,
+    "merges": 0,
+    "deployments": 0,
+    "earlierStageDatabasesTouched": false
+  }
+}

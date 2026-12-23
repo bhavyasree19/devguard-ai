@@ -1,0 +1,69 @@
+{
+  "stage": "4.11.6-live-review",
+  "verdict": "CODE_REVIEW_FAILED_VALIDATION (preserved, not retried)",
+  "workflowRunId": "stage-4-11-6-live-review-20261223050033-a7977bd0",
+  "database": "artifacts/stage-4.11.6/live-review-20261223050033-a7977bd0.sqlite",
+  "disposableWorktree": "C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-stage-4-11-6-worktree-20261223050033-a7977bd0",
+  "branch": "devguard-stage-4-11-6-20261223050033-a7977bd0",
+  "developer": {
+    "executionId": "731cf7aa-7749-41ef-824b-a243ee506551",
+    "status": "succeeded",
+    "persistedAfterReopen": true
+  },
+  "regressionTests": {
+    "exitCode": 0,
+    "results": [
+      "tests/password-reset.test.js: validateResetToken accepts a non-empty token before its expiry: passed",
+      "tests/password-reset.test.js: validateResetToken rejects an expired token: passed",
+      "tests/password-reset.test.js: validateResetToken rejects a missing token: passed",
+      "tests/password-reset.test.js: validateResetToken rejects a non-string or blank token: passed"
+    ]
+  },
+  "reviewerInput": {
+    "diffFile": "reviewer-input-diff.patch",
+    "currentFile": "reviewer-input-current-file.js",
+    "diffSha256": "4a64a3ce7438f045e4de8e8fa7a45883b259caa609ca642349390dd32bf47596",
+    "currentFileSha256": "f7c4c5d037fb15e45f348ea3900657c451d0d75f33d0d5aa77ca75c95d819546",
+    "requirements": [
+      "Return false without throwing for a missing, non-string, or blank token.",
+      "Return true only when the token is valid and expiresAt is greater than now.",
+      "When now is supplied, compare expiresAt against that supplied value; do not compare it against Date.now()."
+    ],
+    "verifiedTestResults": [
+      "tests/password-reset.test.js: validateResetToken accepts a non-empty token before its expiry: passed",
+      "tests/password-reset.test.js: validateResetToken rejects an expired token: passed",
+      "tests/password-reset.test.js: validateResetToken rejects a missing token: passed",
+      "tests/password-reset.test.js: validateResetToken rejects a non-string or blank token: passed"
+    ],
+    "commitOrDiffReference": "working-tree:4a64a3ce7438"
+  },
+  "codeReview": {
+    "executionId": "704804ac-4ef6-4c18-b7c8-9de2189a04af",
+    "status": "failed",
+    "persistedStatus": "failed",
+    "attempt": 1,
+    "error": {
+      "code": "INVALID_LINE_REFERENCE",
+      "message": "Finding \"1\" cited line number src/password-reset.js:2 that does not hold the quoted snippet in the declared repository_file source version"
+    }
+  },
+  "rejectedFinding": {
+    "findingId": "1",
+    "evidenceSource": "repository_file",
+    "evidenceSnippet": "function validateResetToken(token, expiresAt, now = Date.now()) {",
+    "citedLine": 2,
+    "actualLineOfSnippetInCurrentFile": 3,
+    "note": "The quotation is verbatim and present in the current file; the cited line number is wrong. Rejected correctly with INVALID_LINE_REFERENCE."
+  },
+  "secondObservation": "The model also placed the prompt line-number prefix (\"src/password-reset.js:2| ...\") in evidenceReferences, and its explanation (no validation of now) misdescribes the current code, which has a now === undefined branch. Grounding cannot judge the explanation.",
+  "diagnostic": "diagnostics/code-review-704804ac-4ef6-4c18-b7c8-9de2189a04af.json",
+  "persistence": {
+    "integrityCheck": "ok",
+    "workflowStatus": "running",
+    "retryOverrideRows": 0,
+    "executions": 2
+  },
+  "retryUsed": false,
+  "overrideUsed": false,
+  "sonar": "NOT_RUN"
+}

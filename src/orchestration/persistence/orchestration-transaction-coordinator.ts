@@ -31,6 +31,7 @@ import {
   type UpdateExecutionInput,
 } from "./execution-store";
 import { SqliteExecutionStore } from "./sqlite-execution-store";
+import { SqliteApprovalStore } from "./sqlite-approval-store";
 
 const SQLITE_BUSY_TIMEOUT_MS = 5_000;
 
@@ -154,6 +155,7 @@ export class OrchestrationCoordinatorInitializationCleanupError extends Orchestr
 export interface OrchestrationTransactionContext {
   readonly workflow: WorkflowStore;
   readonly execution: ExecutionStore;
+  readonly retryOverrides: Pick<SqliteApprovalStore, "consumeRetryOverride">;
 }
 
 function parseAgentExecution(value: unknown): AgentExecution {
@@ -301,7 +303,7 @@ class TransactionScopedExecutionStore implements ExecutionStore {
  *   Schema creation/migration is never reimplemented here — it delegates
  *   entirely to the existing, already-tested SqliteWorkflowStore file-path
  *   constructor, which is opened and immediately closed purely to
- *   guarantee the database file is created or migrated to schema version 3
+ *   guarantee the database file is created or migrated to the current schema
  *   (this bootstrap connection is never used for any transaction). The
  *   coordinator then opens its own single DatabaseSync against that same
  *   now-verified-v3 file, sets the standard durability pragmas
@@ -313,7 +315,7 @@ class TransactionScopedExecutionStore implements ExecutionStore {
  * - Constructed with an already-open DatabaseSync: the caller OWNS the
  *   connection. The coordinator never initializes, migrates, or rewrites
  *   it — exactly like SqliteWorkflowStore/SqliteExecutionStore already
- *   require, the connection must already be at schema version 3 or
+ *   require, the connection must already be at the current schema version or
  *   construction fails with the stores' own typed schema-compatibility
  *   errors (preserved, not wrapped). close() never closes a caller-owned
  *   connection.
@@ -402,6 +404,7 @@ export class OrchestrationTransactionCoordinator {
     this.context = {
       workflow: new TransactionScopedWorkflowStore(this.workflowStore),
       execution: new TransactionScopedExecutionStore(this.executionStore),
+      retryOverrides: new SqliteApprovalStore(this.database),
     };
   }
 
@@ -464,6 +467,14 @@ export class OrchestrationTransactionCoordinator {
 
   private assertOpen(): void {
     if (this.closed) throw new OrchestrationCoordinatorClosedError();
+  }
+
+  /** Read-only access to the owned DatabaseSync for dedicated SQLite boundaries
+   * such as approval persistence. Callers must not begin/commit transactions
+   * while a coordinator transaction is active. */
+  rawDatabase(): DatabaseSync {
+    this.assertOpen();
+    return this.database;
   }
 
   private rollbackAfter(operationError: unknown): void {

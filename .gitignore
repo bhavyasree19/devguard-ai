@@ -18,3 +18,7 @@ runs/*
 
 reports/*
 !reports/.gitkeep
+
+# SonarQube/SonarCloud scanner working directory and cache (Stage 4.7)
+.scannerwork/
+.sonar/

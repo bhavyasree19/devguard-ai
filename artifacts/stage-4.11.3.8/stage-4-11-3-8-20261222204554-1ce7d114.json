@@ -1,0 +1,326 @@
+{
+  "databasePath": "C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-ai\\artifacts\\stage-4.11.3.6\\engineering-workflow.sqlite",
+  "schemaVersion": 4,
+  "originWorkflowRunId": "engineering-stage-4-11-3-6-20261222200753-c0abab84",
+  "originHistoryUnchanged": true,
+  "newWorkflowRunId": "engineering-stage-4-11-3-8-20261222204554-1ce7d114",
+  "worktreePath": "C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-stage-4-11-3-8-worktree-20261222204338",
+  "branch": "devguard-stage-4-11-3-8-20261222204338",
+  "baselineCommitSha": "fbd5f21959d4caf80519e45aa4166ede2c19aba3",
+  "remediationExecutionId": "3782e4b9-942f-4639-89cc-da471cd43b5d",
+  "lineage": {
+    "parentWorkflowRunId": "engineering-stage-4-11-3-6-20261222200753-c0abab84",
+    "originDeveloperExecutionId": "75442200-d144-421c-8068-fa5b902fa08c",
+    "originFailedCodeReviewExecutionId": "4702ca02-5641-4bee-8960-638bd3d72eb6",
+    "originCodeReviewExecutionId": "47cf80f3-50ec-4c85-91c8-f77d4f8e2594"
+  },
+  "diff": "diff --git a/src/password-reset.js b/src/password-reset.js\nindex 2a375f4..83fa56d 100644\n--- a/src/password-reset.js\n+++ b/src/password-reset.js\n@@ -1,10 +1,9 @@\n \"use strict\";\n \n function validateResetToken(token, expiresAt, now = Date.now()) {\n-if (!token || typeof token !== 'string' || token.trim() === '') return false;\n-if (isNaN(expiresAt) || !isFinite(expiresAt)) return false;\n-if (expiresAt <= now) return false;\n-return expiresAt > now;\n+  if (typeof token !== \"string\" || token.trim() === \"\") return false;\n+  if (!Number.isFinite(expiresAt) || !Number.isFinite(now)) return false;\n+  return expiresAt > now;\n }\n \n module.exports = { validateResetToken };\ndiff --git a/tests/password-reset.test.js b/tests/password-reset.test.js\nindex d9b1238..abb8409 100644\n--- a/tests/password-reset.test.js\n+++ b/tests/password-reset.test.js\n@@ -6,21 +6,37 @@ describe(\"validateResetToken\", () => {\n     expect(validateResetToken(\"reset-token\", 20, 10)).toBe(true);\n   });\n \n-  it(\"rejects an expired token\", () => {\n+  it(\"rejects an expired token or one equal to now\", () => {\n+    expect(validateResetToken(\"reset-token\", 9, 10)).toBe(false);\n     expect(validateResetToken(\"reset-token\", 10, 10)).toBe(false);\n   });\n \n-  it(\"rejects a missing token\", () => {\n+  it(\"rejects a missing, non-string, or blank token\", () => {\n+    expect(validateResetToken(undefined, 20, 10)).toBe(false);\n+    expect(validateResetToken(null, 20, 10)).toBe(false);\n+    expect(validateResetToken(123, 20, 10)).toBe(false);\n     expect(validateResetToken(\"\", 20, 10)).toBe(false);\n+    expect(validateResetToken(\"   \", 20, 10)).toBe(false);\n   });\n \n-  it(\"rejects a non-string or blank token\", () => {\n-    expect(validateResetToken(null, 20, 10)).toBe(false);\n-    expect(validateResetToken(\"   \", 20, 10)).toBe(false);\n+  it(\"rejects non-finite now values\", () => {\n+    expect(validateResetToken(\"reset-token\", 20, Number.NEGATIVE_INFINITY)).toBe(false);\n+    expect(validateResetToken(\"reset-token\", 20, Number.POSITIVE_INFINITY)).toBe(false);\n+    expect(validateResetToken(\"reset-token\", 20, Number.NaN)).toBe(false);\n   });\n \n-  it(\"rejects non-finite expiry or current time\", () => {\n+  it(\"rejects missing or invalid expiration values\", () => {\n     expect(validateResetToken(\"reset-token\", Number.NaN, 10)).toBe(false);\n-    expect(validateResetToken(\"reset-token\", 20, Number.POSITIVE_INFINITY)).toBe(false);\n+    expect(validateResetToken(\"reset-token\", Number.POSITIVE_INFINITY, 10)).toBe(false);\n+    expect(validateResetToken(\"reset-token\", Number.NEGATIVE_INFINITY, 10)).toBe(false);\n+    expect(validateResetToken(\"reset-token\", null, -1)).toBe(false);\n+    expect(validateResetToken(\"reset-token\", undefined, 10)).toBe(false);\n+    expect(validateResetToken(\"reset-token\", \"20\", 10)).toBe(false);\n+  });\n+\n+  it(\"uses supplied now rather than Date.now()\", () => {\n+    const farFuture = Date.now() + 1_000_000;\n+    expect(validateResetToken(\"reset-token\", farFuture, farFuture + 1)).toBe(false);\n+    expect(validateResetToken(\"reset-token\", 100, 50)).toBe(true);\n   });\n });",
+  "changedFiles": [
+    "src/password-reset.js",
+    "tests/password-reset.test.js"
+  ],
+  "qa": {
+    "executionId": "5689fb99-0537-4944-9599-bf174e4e20a0",
+    "status": "succeeded",
+    "output": {
+      "analysisId": "5689fb99-0537-4944-9599-bf174e4e20a0",
+      "requirementReferences": [
+        "Return false without throwing for a missing, non-string, or blank token.",
+        "Return false without throwing for non-finite expiry or current-time values, including now = -Infinity, now = Infinity, now = NaN, and null/string/undefined expiry.",
+        "Return true only when the token is valid and expiresAt is greater than now.",
+        "When now is supplied, compare expiresAt against that supplied value; do not compare it against Date.now()."
+      ],
+      "changedFiles": [
+        "src/password-reset.js",
+        "tests/password-reset.test.js"
+      ],
+      "affectedModules": [
+        "src/password-reset.js",
+        "tests/password-reset.test.js"
+      ],
+      "existingTestReferences": [
+        {
+          "testId": "tests/password-reset.test.js",
+          "moduleIds": [
+            "src/password-reset.js"
+          ]
+        }
+      ],
+      "proposedTestCases": [
+        {
+          "testCaseId": "TC1",
+          "title": "Negative - Missing Token",
+          "preconditions": [],
+          "steps": [
+            "Call the function with token: null",
+            "Call the function with token: undefined",
+            "Call the function with token: '' (empty string)"
+          ],
+          "expectedResult": "Return false without throwing",
+          "priority": "P1",
+          "category": "negative"
+        },
+        {
+          "testCaseId": "TC2",
+          "title": "Negative - Non-String Token",
+          "preconditions": [],
+          "steps": [
+            "Call the function with token: 123",
+            "Call the function with token: true",
+            "Call the function with token: []",
+            "Call the function with token: {}"
+          ],
+          "expectedResult": "Return false without throwing",
+          "priority": "P1",
+          "category": "negative"
+        },
+        {
+          "testCaseId": "TC3",
+          "title": "Negative - Invalid Expiry (non-finite values)",
+          "preconditions": [],
+          "steps": [
+            "Call the function with expiresAt: -Infinity",
+            "Call the function with expiresAt: Infinity",
+            "Call the function with expiresAt: NaN"
+          ],
+          "expectedResult": "Return false without throwing",
+          "priority": "P1",
+          "category": "negative"
+        },
+        {
+          "testCaseId": "TC4",
+          "title": "Negative - Null Expiry",
+          "preconditions": [],
+          "steps": [
+            "Call the function with expiresAt: null"
+          ],
+          "expectedResult": "Return false without throwing",
+          "priority": "P1",
+          "category": "negative"
+        },
+        {
+          "testCaseId": "TC5",
+          "title": "Negative - String Expiry",
+          "preconditions": [],
+          "steps": [
+            "Call the function with expiresAt: 'abc'",
+            "Call the function with expiresAt: '2023-10-01T00:00:00Z'"
+          ],
+          "expectedResult": "Return false without throwing",
+          "priority": "P1",
+          "category": "negative"
+        },
+        {
+          "testCaseId": "TC6",
+          "title": "Negative - Past Expiry",
+          "preconditions": [],
+          "steps": [
+            "Call the function with expiresAt: '2020-10-01T00:00:00Z'",
+            "Call the function with expiresAt: Date.now() - 1000"
+          ],
+          "expectedResult": "Return false without throwing",
+          "priority": "P1",
+          "category": "negative"
+        },
+        {
+          "testCaseId": "TC7",
+          "title": "Positive - Valid Token and Future Expiry",
+          "preconditions": [],
+          "steps": [
+            "Call the function with token: 'validToken'",
+            "Call the function with expiresAt: '2025-10-01T00:00:00Z'"
+          ],
+          "expectedResult": "Return true",
+          "priority": "P1",
+          "category": "positive"
+        },
+        {
+          "testCaseId": "TC8",
+          "title": "Boundary - Expiry at Current Time",
+          "preconditions": [],
+          "steps": [
+            "Call the function with expiresAt: Date.now()"
+          ],
+          "expectedResult": "Return true",
+          "priority": "P1",
+          "category": "boundary"
+        }
+      ],
+      "coverageEvidence": {
+        "available": true,
+        "modules": [
+          {
+            "moduleId": "src/password-reset.js",
+            "linesFound": 4,
+            "linesHit": 4,
+            "coveragePercent": 100
+          }
+        ],
+        "detail": "coverage/lcov.info"
+      },
+      "executionResults": [
+        {
+          "testId": "tests/password-reset.test.js",
+          "status": "passed",
+          "note": null,
+          "cases": [
+            {
+              "testId": "tests/password-reset.test.js",
+              "status": "passed",
+              "fullName": "validateResetToken accepts a non-empty token before its expiry",
+              "durationMs": 1.8956999999999766,
+              "failureMessage": null
+            },
+            {
+              "testId": "tests/password-reset.test.js",
+              "status": "passed",
+              "fullName": "validateResetToken rejects an expired token or one equal to now",
+              "durationMs": 0.2755000000000223,
+              "failureMessage": null
+            },
+            {
+              "testId": "tests/password-reset.test.js",
+              "status": "passed",
+              "fullName": "validateResetToken rejects a missing, non-string, or blank token",
+              "durationMs": 0.25839999999999463,
+              "failureMessage": null
+            },
+            {
+              "testId": "tests/password-reset.test.js",
+              "status": "passed",
+              "fullName": "validateResetToken rejects non-finite now values",
+              "durationMs": 0.2481999999999971,
+              "failureMessage": null
+            },
+            {
+              "testId": "tests/password-reset.test.js",
+              "status": "passed",
+              "fullName": "validateResetToken rejects missing or invalid expiration values",
+              "durationMs": 0.21350000000001046,
+              "failureMessage": null
+            },
+            {
+              "testId": "tests/password-reset.test.js",
+              "status": "passed",
+              "fullName": "validateResetToken uses supplied now rather than Date.now()",
+              "durationMs": 0.15049999999999386,
+              "failureMessage": null
+            }
+          ]
+        }
+      ],
+      "uncoveredRisks": [
+        "Potential regression due to non-finite now and null/string expiresAt checks",
+        "Missing tests for cases where token is valid but expiresAt is less than now"
+      ],
+      "regressionRisk": {
+        "level": "medium",
+        "reason": "Existing tests already cover non-finite now and null/string expiresAt checks, but there may be edge cases not covered"
+      },
+      "recommendations": [
+        "Add a test case for when expiresAt is exactly equal to now",
+        "Verify that existing tests are still passing with the latest changes"
+      ],
+      "evidenceReferences": [
+        "Return false without throwing for a missing, non-string, or blank token.",
+        "Return false without throwing for non-finite expiry or current-time values, including now = -Infinity, now = Infinity, now = NaN, and null/string/undefined expiry.",
+        "Return true only when the token is valid and expiresAt is greater than now."
+      ],
+      "confidence": 0.85
+    }
+  },
+  "security": {
+    "executionId": "3865028f-6ec7-47b1-b421-ed46802fef68",
+    "status": "succeeded",
+    "output": {
+      "analysisId": "3865028f-6ec7-47b1-b421-ed46802fef68",
+      "scannedFiles": [
+        "src/password-reset.js"
+      ],
+      "findings": [],
+      "dependencyEvidenceAvailable": false,
+      "dependencyEvidenceDetail": "No dependency audit evidence was supplied with this request.",
+      "confidence": 1,
+      "evidenceReferences": []
+    }
+  },
+  "performance": {
+    "executionId": "04bc9c84-e924-44dc-b254-367e372c40c2",
+    "status": "succeeded",
+    "output": {
+      "analysisId": "04bc9c84-e924-44dc-b254-367e372c40c2",
+      "scannedFiles": [
+        "src/password-reset.js"
+      ],
+      "impactedModules": [
+        "src/password-reset.js"
+      ],
+      "performanceFindings": [],
+      "resilienceFindings": [],
+      "benchmarkEvidence": null,
+      "suspectedBottlenecks": [],
+      "recommendedTests": [],
+      "severity": "Informational",
+      "confidence": 0.5,
+      "evidenceReferences": [
+        "src/password-reset.js"
+      ]
+    }
+  },
+  "codeReview": {
+    "executionId": "5e7f067b-dc4e-40cb-8613-817d7f479039",
+    "status": "succeeded",
+    "verdict": "APPROVE",
+    "output": {
+      "reviewId": "5e7f067b-dc4e-40cb-8613-817d7f479039",
+      "commitOrDiffReference": "worktree:devguard-stage-4-11-3-8-20261222204338@fbd5f21959d4",
+      "changedFiles": [
+        "src/password-reset.js",
+        "tests/password-reset.test.js"
+      ],
+      "findings": [
+        {
+          "findingId": "FIND-001",
+          "kind": "verified_finding",
+          "confirmationStatus": "confirmed",
+          "severity": "Informational",
+          "category": "correctness",
+          "affectedFile": "src/password-reset.js",
+          "lineNumber": null,
+          "evidenceSource": "repository_file",
+          "evidenceSnippet": "function validateResetToken(token, expiresAt, now = Date.now()) {",
+          "explanation": "The function now uses `Number.isFinite` to check if `expiresAt` and `now` are finite, which is a more precise check than `isNaN`.",
+          "remediation": "No action required."
+        }
+      ],
+      "debateRounds": [],
+      "evidenceReferences": [],
+      "unresolvedDisagreements": [],
+      "verdict": "APPROVE",
+      "confidence": 1
+    }
+  },
+  "release": {
+    "executionId": "24017b7f-0224-4f3b-baa2-3463ab5f90c1",
+    "status": "NEEDS_HUMAN_APPROVAL"
+  },
+  "recoveryDocumentation": {
+    "executionId": "ce50a453-b218-4ddd-b751-41aa8f2ac646"
+  },
+  "engineeringManager": {
+    "executionId": "b6ebdd77-8ed9-452d-973a-f12ac93b80ae"
+  },
+  "persistedWorkflowStatus": "running",
+  "completedStepIds": [
+    "development",
+    "qa-validation",
+    "security-validation",
+    "performance-validation",
+    "code-review",
+    "release-validation",
+    "recovery-documentation",
+    "manager-final"
+  ],
+  "nextEligibleStep": null,
+  "executionCount": 8
+}

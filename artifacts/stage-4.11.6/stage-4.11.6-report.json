@@ -1,0 +1,23 @@
+{
+  "stage": "4.11.6",
+  "verdict": "VERIFIED_WITH_LIMITATIONS",
+  "rootCause": "Reviewer was asked to cite repository_file evidence but never received the current file; the diff did not separate removed from current code, so the model cited the removed line 'return true;' as repository_file. Validator correctly rejected it.",
+  "originalFailedExecution": "270a791c-5389-4243-8f37-262e773e6470",
+  "exactQuotationValidationEnabled": true,
+  "lineNumberChange": "Approved by project owner: model line numbers no longer decide validity; stored line derived from the verified snippet (relaxes rejection of wrong line numbers; ungrounded quotes still rejected).",
+  "regressionTests": { "new": 18, "passed": 18 },
+  "fullSuite": { "files": 72, "passed": 911, "skipped": 3, "failed": 0 },
+  "coverage": { "statements": 88.32, "branches": 78.34, "functions": 93.88, "lines": 90.02 },
+  "build": "PASS",
+  "lint": "changed source, new test and new script clean; two test files have pre-existing import() annotation errors",
+  "liveReview": {
+    "attempt1": { "workflowRunId": "stage-4-11-6-live-review-20261223050033-a7977bd0", "developerExecution": "731cf7aa-7749-41ef-824b-a243ee506551", "codeReviewExecution": "704804ac-4ef6-4c18-b7c8-9de2189a04af", "status": "failed", "code": "INVALID_LINE_REFERENCE" },
+    "attempt2": { "workflowRunId": "stage-4-11-6-live-review-20261223050806-9e126420", "developerExecution": "b4f9872a-813e-4de6-b1c9-07794e17d74a", "codeReviewExecution": "de3b1ffc-26cb-4ac2-817f-d74fa2188236", "status": "succeeded", "verdict": "APPROVE", "findings": 0 },
+    "retryOfFailedExecution": false,
+    "overrideUsed": false
+  },
+  "sonarQube": "NOT_RUN",
+  "stage4115ArtifactsModified": false,
+  "limitations": "Successful review has zero findings; derived line numbers not exercised live; debate prose not validated.",
+  "details": "see stage-4.11.6-report.md"
+}

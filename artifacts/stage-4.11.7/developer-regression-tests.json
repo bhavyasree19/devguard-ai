@@ -1,0 +1,48 @@
+{
+  "exitCode": 0,
+  "durationMs": 1306,
+  "results": [
+    {
+      "testId": "tests/password-reset.test.js",
+      "status": "passed",
+      "note": null,
+      "cases": [
+        {
+          "testId": "tests/password-reset.test.js",
+          "status": "passed",
+          "fullName": "validateResetToken accepts a non-empty token before its expiry",
+          "durationMs": 2.11099999999999,
+          "failureMessage": null
+        },
+        {
+          "testId": "tests/password-reset.test.js",
+          "status": "passed",
+          "fullName": "validateResetToken rejects an expired token",
+          "durationMs": 0.25169999999997117,
+          "failureMessage": null
+        },
+        {
+          "testId": "tests/password-reset.test.js",
+          "status": "passed",
+          "fullName": "validateResetToken rejects a missing token",
+          "durationMs": 0.16849999999999454,
+          "failureMessage": null
+        },
+        {
+          "testId": "tests/password-reset.test.js",
+          "status": "passed",
+          "fullName": "validateResetToken rejects a non-string or blank token",
+          "durationMs": 0.19390000000004193,
+          "failureMessage": null
+        },
+        {
+          "testId": "tests/password-reset.test.js",
+          "status": "passed",
+          "fullName": "validateResetToken rejects non-finite expiry or current time",
+          "durationMs": 0.16070000000001983,
+          "failureMessage": null
+        }
+      ]
+    }
+  ]
+}

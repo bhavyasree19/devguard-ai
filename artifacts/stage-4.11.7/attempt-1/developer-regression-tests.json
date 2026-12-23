@@ -1,0 +1,48 @@
+{
+  "exitCode": 1,
+  "durationMs": 1357,
+  "results": [
+    {
+      "testId": "tests/password-reset.test.js",
+      "status": "failed",
+      "note": null,
+      "cases": [
+        {
+          "testId": "tests/password-reset.test.js",
+          "status": "passed",
+          "fullName": "validateResetToken accepts a non-empty token before its expiry",
+          "durationMs": 2.5950999999999453,
+          "failureMessage": null
+        },
+        {
+          "testId": "tests/password-reset.test.js",
+          "status": "passed",
+          "fullName": "validateResetToken rejects an expired token",
+          "durationMs": 0.2635999999999967,
+          "failureMessage": null
+        },
+        {
+          "testId": "tests/password-reset.test.js",
+          "status": "failed",
+          "fullName": "validateResetToken rejects a missing token",
+          "durationMs": 6.584500000000048,
+          "failureMessage": "AssertionError: expected '' to be false // Object.is equality\n    at C:/Users/BhavyaSreeChennamset/Desktop/hackthon/devguard-stage-4-11-7-worktree-20261223053558-857a54f0/tests/password-reset.test.js:14:44\n    at file:///C:/Users/BhavyaSreeChennamset/Desktop/hackthon/devguard-ai/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///C:/Users/BhavyaSreeChennamset/Desktop/hackthon/devguard-ai/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///C:/Users/BhavyaSreeChennamset/Desktop/hackthon/devguard-ai/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///C:/Users/BhavyaSreeChennamset/Desktop/hackthon/devguard-ai/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file:///C:/Users/BhavyaSreeChennamset/Desktop/hackthon/devguard-ai/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///C:/Users/BhavyaSreeChennamset/Desktop/hackthon/devguard-ai/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file:///C:/Users/BhavyaSreeChennamset/Desktop/hackthon/devguard-ai/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
+        },
+        {
+          "testId": "tests/password-reset.test.js",
+          "status": "failed",
+          "fullName": "validateResetToken rejects a non-string or blank token",
+          "durationMs": 1.0418000000000234,
+          "failureMessage": "AssertionError: expected null to be false // Object.is equality\n    at C:/Users/BhavyaSreeChennamset/Desktop/hackthon/devguard-stage-4-11-7-worktree-20261223053558-857a54f0/tests/password-reset.test.js:18:46\n    at file:///C:/Users/BhavyaSreeChennamset/Desktop/hackthon/devguard-ai/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///C:/Users/BhavyaSreeChennamset/Desktop/hackthon/devguard-ai/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///C:/Users/BhavyaSreeChennamset/Desktop/hackthon/devguard-ai/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///C:/Users/BhavyaSreeChennamset/Desktop/hackthon/devguard-ai/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file:///C:/Users/BhavyaSreeChennamset/Desktop/hackthon/devguard-ai/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///C:/Users/BhavyaSreeChennamset/Desktop/hackthon/devguard-ai/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file:///C:/Users/BhavyaSreeChennamset/Desktop/hackthon/devguard-ai/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
+        },
+        {
+          "testId": "tests/password-reset.test.js",
+          "status": "passed",
+          "fullName": "validateResetToken rejects non-finite expiry or current time",
+          "durationMs": 0.3488999999999578,
+          "failureMessage": null
+        }
+      ]
+    }
+  ]
+}

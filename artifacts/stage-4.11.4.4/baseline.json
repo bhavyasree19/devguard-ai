@@ -1,0 +1,101 @@
+{
+  "snapshot": {
+    "schemaVersion": 6,
+    "revision": 7,
+    "status": "running",
+    "nextStepId": "interrupted-analysis",
+    "completedStepIds": [
+      "requirements",
+      "architecture-impact"
+    ],
+    "stepStates": [
+      {
+        "stepId": "requirements",
+        "status": "completed",
+        "startedAt": "2026-12-22T21:13:13.631Z",
+        "completedAt": "2026-12-22T21:14:49.708Z",
+        "executionId": "60ba25f7-395a-4fc8-8f6c-5b6b9cf59551",
+        "attemptCount": 1,
+        "executionHistory": [
+          {
+            "executionId": "60ba25f7-395a-4fc8-8f6c-5b6b9cf59551",
+            "attempt": 1,
+            "startedAt": "2026-12-22T21:13:13.631Z",
+            "completedAt": "2026-12-22T21:14:49.708Z",
+            "outcome": "succeeded"
+          }
+        ]
+      },
+      {
+        "stepId": "architecture-impact",
+        "status": "completed",
+        "startedAt": "2026-12-23T03:58:57.184Z",
+        "completedAt": "2026-12-23T03:59:50.610Z",
+        "executionId": "7e43e3ee-7da2-4897-9caf-25532a4c48a3",
+        "attemptCount": 2,
+        "executionHistory": [
+          {
+            "executionId": "99eae1ef-8744-4063-b0fa-f0094097b20e",
+            "attempt": 1,
+            "startedAt": "2026-12-22T21:14:49.716Z",
+            "completedAt": "2026-12-22T21:16:06.153Z",
+            "outcome": "failed"
+          },
+          {
+            "executionId": "7e43e3ee-7da2-4897-9caf-25532a4c48a3",
+            "attempt": 2,
+            "startedAt": "2026-12-23T03:58:57.184Z",
+            "completedAt": "2026-12-23T03:59:50.610Z",
+            "outcome": "succeeded",
+            "parentExecutionId": "99eae1ef-8744-4063-b0fa-f0094097b20e"
+          }
+        ]
+      },
+      {
+        "stepId": "interrupted-analysis",
+        "status": "pending",
+        "attemptCount": 0,
+        "executionHistory": []
+      }
+    ],
+    "executions": [
+      {
+        "executionId": "60ba25f7-395a-4fc8-8f6c-5b6b9cf59551",
+        "stepId": "requirements",
+        "attempt": 1,
+        "status": "succeeded",
+        "parentExecutionId": null,
+        "retryOverrideId": null,
+        "recordSha256": "d5db58bffad180a6778656053d8cca461a017618bbc3125cd3a67d43776f5c25"
+      },
+      {
+        "executionId": "99eae1ef-8744-4063-b0fa-f0094097b20e",
+        "stepId": "architecture-impact",
+        "attempt": 1,
+        "status": "failed",
+        "parentExecutionId": null,
+        "retryOverrideId": null,
+        "recordSha256": "bcc02efa893189487e5da002aa64e4c143ec8a03696ed4378635d12132cf3bba"
+      },
+      {
+        "executionId": "7e43e3ee-7da2-4897-9caf-25532a4c48a3",
+        "stepId": "architecture-impact",
+        "attempt": 2,
+        "status": "succeeded",
+        "parentExecutionId": "99eae1ef-8744-4063-b0fa-f0094097b20e",
+        "retryOverrideId": "1ee7b83c-49af-4e14-b143-87ec0a6a74b4",
+        "recordSha256": "1f456d0f3574254584e5eb0955a80636c9d6f57e8e58aa5c969afda4cedb0c3d"
+      }
+    ],
+    "override": {
+      "consumed": 1,
+      "consumedAt": "2026-12-23T03:58:57.184Z"
+    },
+    "approvalOutcome": "approved",
+    "auditRows": 1,
+    "auditSha256": "bbac3e58c4368d94296ee5e700a7ee03f24fdf5e379b533b299c9da709a1edf9",
+    "eventCount": 6
+  },
+  "originalDbSha256": "4c12e3375ec6f23daaed633caa3e89fe7b776fd934e9f6e695b09fbfa72042b5",
+  "takenAt": "2026-12-23T04:07:17.079Z"
+}

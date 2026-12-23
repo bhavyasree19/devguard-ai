@@ -1,0 +1,42 @@
+{
+  "stage": "4.11.6",
+  "newRegressionFile": "tests/unit/orchestration/code-review-grounding-regression.test.ts",
+  "newRegressionTests": 18,
+  "newRegressionPassed": 18,
+  "scenarios": [
+    "1 current-file evidence",
+    "2 git diff new and old side evidence",
+    "3 exact quotation for requirement/test_result",
+    "4 dropped parentheses",
+    "5 altered punctuation",
+    "6 altered whitespace and no trimming",
+    "7 fabricated snippets",
+    "8 stale original-file snippet (original return true; failure, plus git_diff, bare reference, old-side declared)",
+    "9 incorrect file references",
+    "10 incorrect line numbers",
+    "11 old vs new line mapping",
+    "12 cross-file substitution",
+    "13 mixed source versions",
+    "14 truncated/unavailable context",
+    "15 malformed JSON",
+    "16 mixed-validity findings",
+    "reviewer prompt carries labeled current file, diff, requirement and test sources",
+    "10 (revised) line numbers never trusted; derived from verified snippet",
+    "10b duplicate snippet: model line kept only if real, else null"
+  ],
+  "focusedRun": {
+    "command": "vitest run (grounding regression, grounding, stage-4-10 backends, stage-4-10 contracts, structured-json)",
+    "testFiles": 5,
+    "testsPassed": 51,
+    "testsFailed": 0,
+    "log": "focused-tests.log"
+  },
+  "fullSuite": {
+    "testFiles": 72,
+    "passed": 911,
+    "skipped": 3,
+    "failed": 0,
+    "log": "full-tests.log"
+  },
+  "existingTestsUpdated": "tests/unit/orchestration/stage-4-10-backends.test.ts: two review tests now use a repository whose current file matches the sample diff (previously they read the project's own src/index.ts, which does not match the diff and is now correctly rejected as STALE_REVIEW_CONTEXT). Their asserted failure codes are unchanged. tests/unit/orchestration/code-review-grounding.test.ts: the 'bad finding line' assertion changed from INVALID_LINE_REFERENCE rejection to acceptance with the model line (42) replaced by the verified line (7), per the approved line-number change."
+}

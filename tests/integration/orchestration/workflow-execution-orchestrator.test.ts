@@ -20,17 +20,23 @@ import {
 } from "../../../src/orchestration/workflow-state-machine";
 import { AgentRegistry, AgentNotFoundError } from "../../../src/orchestration/agent-registry";
 import type { AgentDefinitionInput } from "../../../src/orchestration/contracts/agent";
-import { InvalidExecutionTransitionError } from "../../../src/orchestration/agent-execution-manager";
+import {
+  AgentExecutionManager,
+  InvalidExecutionTransitionError,
+} from "../../../src/orchestration/agent-execution-manager";
 import {
   DuplicateExecutionError,
   InvalidExecutionRetryError,
 } from "../../../src/orchestration/persistence/execution-store";
+import { WorkflowRevisionConflictError } from "../../../src/orchestration/persistence/workflow-store";
 import { SqliteWorkflowStore } from "../../../src/orchestration/persistence/sqlite-store";
 import { SqliteExecutionStore } from "../../../src/orchestration/persistence/sqlite-execution-store";
 import { OrchestrationTransactionCoordinator } from "../../../src/orchestration/persistence/orchestration-transaction-coordinator";
 import {
   ApprovalPendingError,
   ExecutionWorkflowStepMismatchError,
+  InvalidRemediationReasonError,
+  RetryLimitExceededError,
   WorkflowExecutionOrchestrator,
 } from "../../../src/orchestration/workflow-execution-orchestrator";
 
@@ -449,7 +455,8 @@ describe("WorkflowExecutionOrchestrator", () => {
       });
       failStepManually("run-1", "analyze", "exec-1", clock());
       orchestrator.retryStepExecution({
-        workflowRunId: "run-1", stepId: "analyze", correlationId: "corr-1", input: {},
+        workflowRunId: "run-1", stepId: "analyze", correlationId: "corr-1",
+        remediationReason: "Re-evaluate after the persisted failed execution", input: {},
       });
 
       expect(() => orchestrator.completeStepExecution({
@@ -529,6 +536,290 @@ describe("WorkflowExecutionOrchestrator", () => {
     });
   });
 
+  describe("failStepExecution", () => {
+    it("successfully fails a running step and persists both records", () => {
+      seedRun("run-1");
+      const { coordinator, orchestrator } = createOrchestrator();
+      orchestrator.startStepExecution({
+        workflowRunId: "run-1",
+        stepId: "analyze",
+        correlationId: "corr-1",
+        input: {},
+      });
+
+      const result = orchestrator.failStepExecution({
+        workflowRunId: "run-1",
+        stepId: "analyze",
+        executionId: "exec-1",
+        error: { code: "AGENT_ERROR", message: "agent crashed" },
+      });
+
+      expect(result.workflowState.revision).toBe(3);
+      expect(result.execution.status).toBe("failed");
+      expect(result.execution.error).toEqual({ code: "AGENT_ERROR", message: "agent crashed" });
+      const stepState = result.workflowState.state.stepStates.find((s) => s.stepId === "analyze");
+      expect(stepState?.status).toBe("failed");
+      expect(stepState?.errorSummary).toBe("agent crashed");
+      coordinator.close();
+
+      const workflowStore = new SqliteWorkflowStore(databasePath);
+      const events = workflowStore.getLifecycleEvents("run-1", 0);
+      expect(events.map((event) => event.type)).toEqual(["step.started", "step.failed"]);
+      expect(events[1]).toMatchObject({
+        type: "step.failed",
+        payload: { stepId: "analyze", errorCode: "AGENT_ERROR", message: "agent crashed" },
+      });
+      workflowStore.close();
+
+      const executionStore = new SqliteExecutionStore(databasePath);
+      const stored = executionStore.getExecution("exec-1");
+      expect(stored.execution.status).toBe("failed");
+      expect(stored.execution.completedAt).toBeDefined();
+      executionStore.close();
+    });
+
+    it("rejects failing an unknown execution ID", () => {
+      seedRun("run-1");
+      const { coordinator, orchestrator } = createOrchestrator();
+      orchestrator.startStepExecution({
+        workflowRunId: "run-1", stepId: "analyze", correlationId: "corr-1", input: {},
+      });
+
+      expect(() => orchestrator.failStepExecution({
+        workflowRunId: "run-1",
+        stepId: "analyze",
+        executionId: "does-not-exist",
+        error: { code: "E", message: "m" },
+      })).toThrow();
+      coordinator.close();
+    });
+
+    it("rejects failure when the execution belongs to a different workflow run", () => {
+      seedRun("run-1");
+      seedRun("run-2");
+      const { coordinator, orchestrator } = createOrchestrator();
+      orchestrator.startStepExecution({
+        workflowRunId: "run-1", stepId: "analyze", correlationId: "corr-1", input: {},
+      });
+
+      expect(() => orchestrator.failStepExecution({
+        workflowRunId: "run-2",
+        stepId: "analyze",
+        executionId: "exec-1",
+        error: { code: "E", message: "m" },
+      })).toThrow(ExecutionWorkflowStepMismatchError);
+      coordinator.close();
+    });
+
+    it("rejects failure when the execution belongs to a different step", () => {
+      seedRun("run-1");
+      const { coordinator, orchestrator } = createOrchestrator();
+      orchestrator.startStepExecution({
+        workflowRunId: "run-1", stepId: "analyze", correlationId: "corr-1", input: {},
+      });
+      orchestrator.completeStepExecution({
+        workflowRunId: "run-1", stepId: "analyze", executionId: "exec-1", output: {},
+      });
+      orchestrator.startStepExecution({
+        workflowRunId: "run-1", stepId: "verify", correlationId: "corr-2", input: {},
+      });
+
+      expect(() => orchestrator.failStepExecution({
+        workflowRunId: "run-1",
+        stepId: "analyze",
+        executionId: "exec-2",
+        error: { code: "E", message: "m" },
+      })).toThrow(ExecutionWorkflowStepMismatchError);
+      coordinator.close();
+    });
+
+    it("rejects failure when the execution is no longer the step's current execution (superseded by a retry)", () => {
+      seedRun("run-1");
+      const { coordinator, orchestrator, clock } = createOrchestrator();
+      orchestrator.startStepExecution({
+        workflowRunId: "run-1", stepId: "analyze", correlationId: "corr-1", input: {},
+      });
+      failStepManually("run-1", "analyze", "exec-1", clock());
+      orchestrator.retryStepExecution({
+        workflowRunId: "run-1", stepId: "analyze", correlationId: "corr-1",
+        remediationReason: "Re-evaluate after the persisted failed execution", input: {},
+      });
+
+      expect(() => orchestrator.failStepExecution({
+        workflowRunId: "run-1",
+        stepId: "analyze",
+        executionId: "exec-1", // superseded by the retry (exec-2)
+        error: { code: "E", message: "m" },
+      })).toThrow(ExecutionWorkflowStepMismatchError);
+      coordinator.close();
+    });
+
+    it("rejects failing an execution that already succeeded (attempt to fail a completed execution)", () => {
+      seedRun("run-1");
+      const { coordinator, orchestrator } = createOrchestrator();
+      orchestrator.startStepExecution({
+        workflowRunId: "run-1", stepId: "analyze", correlationId: "corr-1", input: {},
+      });
+      orchestrator.completeStepExecution({
+        workflowRunId: "run-1", stepId: "analyze", executionId: "exec-1", output: {},
+      });
+
+      expect(() => orchestrator.failStepExecution({
+        workflowRunId: "run-1",
+        stepId: "analyze",
+        executionId: "exec-1",
+        error: { code: "E", message: "m" },
+      })).toThrow(InvalidExecutionTransitionError);
+      coordinator.close();
+    });
+
+    it("rejects a duplicate failStepExecution call once the execution is already failed, leaving state unchanged (idempotency)", () => {
+      seedRun("run-1");
+      const { coordinator, orchestrator } = createOrchestrator();
+      orchestrator.startStepExecution({
+        workflowRunId: "run-1", stepId: "analyze", correlationId: "corr-1", input: {},
+      });
+      orchestrator.failStepExecution({
+        workflowRunId: "run-1",
+        stepId: "analyze",
+        executionId: "exec-1",
+        error: { code: "E", message: "first failure" },
+      });
+      const before = dbSnapshot();
+
+      expect(() => orchestrator.failStepExecution({
+        workflowRunId: "run-1",
+        stepId: "analyze",
+        executionId: "exec-1",
+        error: { code: "E", message: "second failure" },
+      })).toThrow(InvalidExecutionTransitionError);
+      coordinator.close();
+
+      expect(dbSnapshot()).toEqual(before);
+    });
+
+    it("is unaffected by an unrelated pending approval (failure reporting for already-started work is not an approval-gated start)", () => {
+      seedRun("run-1");
+      const { coordinator, orchestrator } = createOrchestrator();
+      orchestrator.startStepExecution({
+        workflowRunId: "run-1", stepId: "analyze", correlationId: "corr-1", input: {},
+      });
+
+      const workflowStore = new SqliteWorkflowStore(databasePath);
+      const record = workflowStore.getWorkflowState("run-1");
+      workflowStore.updateWorkflowState({
+        workflowRunId: "run-1",
+        expectedRevision: record.revision,
+        state: WorkflowStateSchema.parse({ ...record.state, pendingApprovalId: "approval-1" }),
+      });
+      workflowStore.close();
+
+      const result = orchestrator.failStepExecution({
+        workflowRunId: "run-1",
+        stepId: "analyze",
+        executionId: "exec-1",
+        error: { code: "E", message: "agent crashed" },
+      });
+      expect(result.execution.status).toBe("failed");
+      coordinator.close();
+    });
+
+    it("rejects an invalid workflow transition and rolls back an already-failed execution write", () => {
+      seedRun("run-1");
+      const { coordinator, orchestrator } = createOrchestrator();
+      orchestrator.startStepExecution({
+        workflowRunId: "run-1", stepId: "analyze", correlationId: "corr-1", input: {},
+      });
+
+      // Cancel the workflow at the workflow level without touching step state,
+      // so the step's executionId still matches "exec-1" but the workflow
+      // itself can no longer legally transition a step.
+      const workflowStore = new SqliteWorkflowStore(databasePath);
+      const record = workflowStore.getWorkflowState("run-1");
+      workflowStore.updateWorkflowState({
+        workflowRunId: "run-1",
+        expectedRevision: record.revision,
+        state: WorkflowStateSchema.parse({
+          ...record.state,
+          status: "cancelled",
+          currentStepId: null,
+          nextStepId: null,
+          completedAt: "2026-01-01T00:00:05.000Z",
+        }),
+      });
+      workflowStore.close();
+
+      expect(() => orchestrator.failStepExecution({
+        workflowRunId: "run-1",
+        stepId: "analyze",
+        executionId: "exec-1",
+        error: { code: "E", message: "m" },
+      })).toThrow(InvalidWorkflowLifecycle);
+      coordinator.close();
+
+      // The execution must remain exactly as it was before the failed
+      // failStepExecution call: still running, revision unchanged.
+      const executionStore = new SqliteExecutionStore(databasePath);
+      const stillRunning = executionStore.getExecution("exec-1");
+      expect(stillRunning.execution.status).toBe("running");
+      expect(stillRunning.revision).toBe(2);
+      executionStore.close();
+
+      const verify = new DatabaseSync(databasePath, { enableForeignKeyConstraints: true });
+      expect(verify.prepare(
+        "SELECT COUNT(*) AS count FROM workflow_events WHERE workflow_run_id = 'run-1' AND event_type = 'step.failed'",
+      ).get()?.count).toBe(0);
+      verify.close();
+    });
+
+    it("rolls back the failure commit when the workflow revision has already moved underneath it (concurrent revision conflict)", () => {
+      seedRun("run-1");
+      const { coordinator, orchestrator, registry, clock } = createOrchestrator();
+      orchestrator.startStepExecution({
+        workflowRunId: "run-1", stepId: "analyze", correlationId: "corr-1", input: {},
+      });
+      const before = dbSnapshot();
+
+      expect(() => coordinator.runInTransaction((ctx) => {
+        const record = ctx.workflow.getWorkflowState("run-1");
+        const manager = new AgentExecutionManager(registry, ctx.execution);
+        const failedAt = clock();
+        manager.failExecution("exec-1", { code: "E", message: "boom" }, failedAt);
+        const newState = transitionStep(
+          record.definition,
+          record.state,
+          "analyze",
+          "failed",
+          failedAt,
+          { errorSummary: "boom" },
+        );
+        // A stale, deliberately-wrong expectedRevision stands in for a
+        // concurrent writer having already moved this run forward: proves
+        // that failStepExecution's atomic commit path (the same
+        // ctx.workflow.executeTransaction call) rolls back the execution
+        // write too, not just the workflow write.
+        ctx.workflow.executeTransaction({
+          workflowRunId: "run-1",
+          expectedRevision: 999,
+          expectedNextSequence: 2,
+          state: newState,
+          events: [{
+            type: "step.failed",
+            eventId: "exec-1-failed",
+            workflowId: "delivery",
+            workflowRunId: "run-1",
+            sequence: 2,
+            timestamp: failedAt,
+            payload: { stepId: "analyze", errorCode: "E", message: "boom" },
+          }],
+        });
+      })).toThrow(WorkflowRevisionConflictError);
+      coordinator.close();
+
+      expect(dbSnapshot()).toEqual(before);
+    });
+  });
+
   describe("retryStepExecution", () => {
     it("successfully retries a failed step with correct parent and incremented attempt", () => {
       seedRun("run-1");
@@ -542,6 +833,7 @@ describe("WorkflowExecutionOrchestrator", () => {
         workflowRunId: "run-1",
         stepId: "analyze",
         correlationId: "corr-1",
+        remediationReason: "Correct the first attempt based on its persisted failure",
         input: { retry: true },
       });
 
@@ -549,6 +841,8 @@ describe("WorkflowExecutionOrchestrator", () => {
       expect(result.execution.parentExecutionId).toBe("exec-1");
       expect(result.execution.attempt).toBe(2);
       expect(result.execution.status).toBe("running");
+      expect(result.execution.remediationReason)
+        .toBe("Correct the first attempt based on its persisted failure");
 
       const entry = result.workflowState.state.stepStates
         .find((s) => s.stepId === "analyze")!.executionHistory.at(-1)!;
@@ -556,6 +850,127 @@ describe("WorkflowExecutionOrchestrator", () => {
       expect(entry.attempt).toBe(result.execution.attempt);
 
       coordinator.close();
+    });
+
+    it("persists the remediation reason with the retry execution", () => {
+      seedRun("run-retry-reason");
+      const { coordinator, orchestrator, clock } = createOrchestrator();
+      orchestrator.startStepExecution({
+        workflowRunId: "run-retry-reason",
+        stepId: "analyze",
+        correlationId: "retry-reason",
+        input: {},
+      });
+      orchestrator.failStepExecution({
+        workflowRunId: "run-retry-reason",
+        stepId: "analyze",
+        executionId: "exec-1",
+        error: { code: "VALIDATION_FAILED", message: "Initial validation failed" },
+      });
+
+      const retry = orchestrator.retryStepExecution({
+        workflowRunId: "run-retry-reason",
+        stepId: "analyze",
+        correlationId: "retry-reason",
+        remediationReason: "Correct the output identified by validation",
+        input: { change: "validated correction" },
+      });
+      coordinator.close();
+
+      const reopened = new SqliteExecutionStore(databasePath);
+      expect(reopened.getExecution(retry.execution.executionId).execution).toMatchObject({
+        isRetry: true,
+        attempt: 2,
+        parentExecutionId: "exec-1",
+        remediationReason: "Correct the output identified by validation",
+      });
+      reopened.close();
+    });
+
+    it("rejects an empty remediation reason without changing persistence", () => {
+      seedRun("run-empty-reason");
+      const { coordinator, orchestrator } = createOrchestrator();
+      orchestrator.startStepExecution({
+        workflowRunId: "run-empty-reason",
+        stepId: "analyze",
+        correlationId: "empty-reason",
+        input: {},
+      });
+      orchestrator.failStepExecution({
+        workflowRunId: "run-empty-reason",
+        stepId: "analyze",
+        executionId: "exec-1",
+        error: { code: "FAILED", message: "First attempt failed" },
+      });
+      const before = dbSnapshot();
+
+      expect(() => orchestrator.retryStepExecution({
+        workflowRunId: "run-empty-reason",
+        stepId: "analyze",
+        correlationId: "empty-reason",
+        remediationReason: "   ",
+        input: {},
+      })).toThrow(InvalidRemediationReasonError);
+      coordinator.close();
+      expect(dbSnapshot()).toEqual(before);
+    });
+
+    it("stops at the agent policy maxAttempts and preserves all historical attempts", () => {
+      seedRun("run-retry-limit");
+      const { coordinator, orchestrator } = createOrchestrator();
+      const failCurrentAttempt = (executionId: string): void => {
+        orchestrator.failStepExecution({
+          workflowRunId: "run-retry-limit",
+          stepId: "analyze",
+          executionId,
+          error: { code: "VALIDATION_FAILED", message: `Attempt ${executionId} failed validation` },
+        });
+      };
+
+      orchestrator.startStepExecution({
+        workflowRunId: "run-retry-limit",
+        stepId: "analyze",
+        correlationId: "bounded-retry",
+        input: {},
+      });
+      failCurrentAttempt("exec-1");
+      orchestrator.retryStepExecution({
+        workflowRunId: "run-retry-limit",
+        stepId: "analyze",
+        correlationId: "bounded-retry",
+        remediationReason: "Fix validation issue from attempt one",
+        input: {},
+      });
+      failCurrentAttempt("exec-2");
+      orchestrator.retryStepExecution({
+        workflowRunId: "run-retry-limit",
+        stepId: "analyze",
+        correlationId: "bounded-retry",
+        remediationReason: "Fix validation issue from attempt two",
+        input: {},
+      });
+      failCurrentAttempt("exec-3");
+
+      const before = dbSnapshot();
+      expect(() => orchestrator.retryStepExecution({
+        workflowRunId: "run-retry-limit",
+        stepId: "analyze",
+        correlationId: "bounded-retry",
+        remediationReason: "Do not exceed the configured total attempt limit",
+        input: {},
+      })).toThrow(RetryLimitExceededError);
+      coordinator.close();
+
+      expect(dbSnapshot()).toEqual(before);
+      const verify = new SqliteExecutionStore(databasePath);
+      const attempts = verify.listExecutionsByWorkflow("run-retry-limit")
+        .map(({ execution }) => execution);
+      expect(attempts.map((execution) => execution.executionId)).toEqual(["exec-1", "exec-2", "exec-3"]);
+      expect(attempts.map((execution) => execution.attempt)).toEqual([1, 2, 3]);
+      expect(attempts.map((execution) => execution.parentExecutionId ?? null))
+        .toEqual([null, "exec-1", "exec-2"]);
+      expect(attempts.every((execution) => execution.status === "failed")).toBe(true);
+      verify.close();
     });
 
     it("rejects retrying a step that is currently running (not failed)", () => {
@@ -569,6 +984,7 @@ describe("WorkflowExecutionOrchestrator", () => {
         workflowRunId: "run-1",
         stepId: "analyze",
         correlationId: "corr-1",
+        remediationReason: "Retry only after failure",
         input: {},
       })).toThrow(InvalidStepTransition);
       coordinator.close();
@@ -599,6 +1015,7 @@ describe("WorkflowExecutionOrchestrator", () => {
         workflowRunId: "run-1",
         stepId: "analyze",
         correlationId: "corr-1",
+        remediationReason: "Retry only after failure",
         input: {},
       })).toThrow(ApprovalPendingError);
       coordinator.close();
@@ -612,7 +1029,8 @@ describe("WorkflowExecutionOrchestrator", () => {
       });
       failStepManually("run-1", "analyze", "exec-1", clock());
       orchestrator.retryStepExecution({
-        workflowRunId: "run-1", stepId: "analyze", correlationId: "corr-1", input: {},
+        workflowRunId: "run-1", stepId: "analyze", correlationId: "corr-1",
+        remediationReason: "Retry after first persisted failure", input: {},
       });
       failStepManually("run-1", "analyze", "exec-2", clock());
       coordinator.close();
@@ -643,6 +1061,7 @@ describe("WorkflowExecutionOrchestrator", () => {
         workflowRunId: "run-1",
         stepId: "analyze",
         correlationId: "corr-1",
+        remediationReason: "Retry after persisted lineage check",
         input: {},
       })).toThrow(InvalidExecutionRetryError);
       coordinator2.close();
@@ -715,7 +1134,8 @@ describe("WorkflowExecutionOrchestrator", () => {
       });
       failStepManually("run-1", "analyze", "exec-1", clock());
       orchestrator.retryStepExecution({
-        workflowRunId: "run-1", stepId: "analyze", correlationId: "corr-1", input: {},
+        workflowRunId: "run-1", stepId: "analyze", correlationId: "corr-1",
+        remediationReason: "Retry after first persisted failure", input: {},
       });
       failStepManually("run-1", "analyze", "exec-2", clock());
       coordinator.close();
@@ -740,7 +1160,8 @@ describe("WorkflowExecutionOrchestrator", () => {
       );
 
       expect(() => orchestrator2.retryStepExecution({
-        workflowRunId: "run-1", stepId: "analyze", correlationId: "corr-1", input: {},
+        workflowRunId: "run-1", stepId: "analyze", correlationId: "corr-1",
+        remediationReason: "Retry after persisted lineage check", input: {},
       })).toThrow(InvalidExecutionRetryError);
       coordinator2.close();
 

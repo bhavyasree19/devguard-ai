@@ -1,0 +1,33 @@
+{
+  "stage": "4.11.5",
+  "generatedAt": "2026-12-23",
+  "fullTestSuite": {
+    "command": "npx vitest run --coverage",
+    "log": "artifacts/stage-4.11.5/quality-tests.log",
+    "exitCode": 0,
+    "testFiles": { "passed": 71, "total": 71 },
+    "tests": { "passed": 893, "skipped": 3, "failed": 0, "total": 896 }
+  },
+  "coverage": { "statementsPct": 88.11, "branchesPct": 78.07, "functionsPct": 93.76, "linesPct": 89.75 },
+  "build": { "command": "npm run build", "result": "PASS", "detail": "tsc plus copy-sqlite-schema completed without errors" },
+  "typecheck": { "command": "npx tsc --noEmit -p .", "result": "PASS" },
+  "changedFileLint": {
+    "command": "npx eslint scripts/run-stage-4-11-5.ts scripts/run-stage-4-11-5-kill-demo.ts",
+    "result": "PASS",
+    "note": "Only files created for this stage were linted. Pre-existing lint debt elsewhere (44 errors, 1 warning, about 30 files) was not touched."
+  },
+  "developerRegressionTests": {
+    "file": "artifacts/stage-4.11.5/developer-regression-tests.json",
+    "exitCode": 0,
+    "result": "passed",
+    "note": "Fixed tests/password-reset.test.js run in the disposable worktree after the Developer change."
+  },
+  "sonarQube": {
+    "result": "NOT_RUN",
+    "reason": "Sonar environment variables were deliberately removed from the process so the release agent could not upload a disposable repository into the real bhavyasree19 project. No scan and no quality gate were retrieved."
+  },
+  "caveats": [
+    "The full-suite numbers are from a run made before the final comment-only lint edit to scripts/run-stage-4-11-5-kill-demo.ts; that script is not under test.",
+    "Coverage is project-wide unit and integration coverage, not coverage of the disposable acceptance repository."
+  ]
+}

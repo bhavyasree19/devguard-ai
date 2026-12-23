@@ -1,0 +1,15 @@
+diff --git a/src/password-reset.js b/src/password-reset.js
+index 534b636..2d57ac1 100644
+--- a/src/password-reset.js
++++ b/src/password-reset.js
+@@ -1,7 +1,9 @@
+ "use strict";
+ 
+ function validateResetToken(token, expiresAt, now = Date.now()) {
+-return true;
++if (!token || typeof token !== 'string' || token.trim() === '') return false;
++if (!Number.isFinite(expiresAt) || expiresAt <= now) return false;
++return expiresAt > now;
+ }
+ 
+ module.exports = { validateResetToken };

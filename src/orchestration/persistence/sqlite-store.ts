@@ -39,9 +39,9 @@ import {
   type WorkflowStoreTransactionResult,
 } from "./workflow-store";
 
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 6;
 const SQLITE_BUSY_TIMEOUT_MS = 5_000;
-type SupportedSchemaVersion = 1 | 2 | 3;
+type SupportedSchemaVersion = 1 | 2 | 3 | 4 | 5 | 6;
 
 export class SqliteWorkflowStoreClosedError extends WorkflowStoreError {
   constructor() {
@@ -329,7 +329,10 @@ function assertApplicationTables(
     WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
     ORDER BY name
   `).all().map((row) => readString(row, "name"));
-  if (!isDeepStrictEqual(actualTables, [...expectedTables].sort())) {
+  if (!isDeepStrictEqual(
+    actualTables,
+    [...expectedTables].sort((left, right) => left.localeCompare(right)),
+  )) {
     throw new SqliteWorkflowStoreSchemaCompatibilityError(
       `unexpected application tables: ${actualTables.join(", ")}`,
     );
@@ -433,6 +436,9 @@ function assertSemanticCheckConstraints(
     "workflow_events",
     "workflow_checkpoints",
     ...(version >= 2 ? ["agent_executions"] : []),
+    ...(version >= 4 ? ["workflow_approvals"] : []),
+    ...(version >= 5 ? ["retry_override_details"] : []),
+    ...(version >= 6 ? ["retry_override_approval_audit"] : []),
   ];
 
   try {
@@ -467,7 +473,6 @@ function assertSemanticCheckConstraints(
         workflow_run_id, version, checkpoint_id, state_revision, created_at, checkpoint_json
       ) VALUES ('probe-run', 1, 'probe-checkpoint', 1, 'now', '{}')
     `).run();
-
     assertCheckConstraintRejects(
       probe,
       "schema_metadata singleton",
@@ -793,7 +798,7 @@ export class SqliteWorkflowStore implements WorkflowStore {
    * close() closes it, and schema is initialized/migrated as needed) or an
    * already-open DatabaseSync (the caller OWNS the connection; this store
    * never sets durability pragmas on it and close() never closes it). An
-   * injected connection must already be initialized to schema version 3 —
+   * injected connection must already be initialized to the current schema version —
    * it is verified, never silently initialized, migrated, or rebuilt.
    */
   constructor(target: string | DatabaseSync) {
@@ -1269,7 +1274,7 @@ export class SqliteWorkflowStore implements WorkflowStore {
 
   /**
    * Verifies an injected, caller-owned connection is already at schema
-   * version 3 with a compatible schema. Never initializes, migrates, or
+   * current schema version with a compatible schema. Never initializes, migrates, or
    * rewrites the database — incompatible or uninitialized databases are
    * rejected with a typed schema-compatibility error.
    */
@@ -1422,6 +1427,74 @@ export class SqliteWorkflowStore implements WorkflowStore {
         version = 3;
       }
 
+      if (version === 3) {
+        assertNoUserDefinedTriggers(database);
+        this.validateSchemaCompatibility(database, 3);
+        database.exec(readFileSync(findMigrationFile("3-to-4.sql"), "utf8"));
+        const updated = database.prepare(`
+          UPDATE schema_metadata
+          SET schema_version = 4
+          WHERE singleton_id = 1 AND schema_version = 3
+        `).run();
+        if (updated.changes !== 1) {
+          throw new SqliteWorkflowStoreSchemaCompatibilityError(
+            "schema version changed while applying migration 3-to-4",
+          );
+        }
+        version = 4;
+      }
+
+      if (version === 4) {
+        assertNoUserDefinedTriggers(database);
+        this.validateSchemaCompatibility(database, 4);
+        database.exec(readFileSync(findMigrationFile("4-to-5.sql"), "utf8"));
+        const updated = database.prepare(`
+          UPDATE schema_metadata
+          SET schema_version = 5
+          WHERE singleton_id = 1 AND schema_version = 4
+        `).run();
+        if (updated.changes !== 1) {
+          throw new SqliteWorkflowStoreSchemaCompatibilityError(
+            "schema version changed while applying migration 4-to-5",
+          );
+        }
+        version = 5;
+      }
+
+      if (version === 5) {
+        assertNoUserDefinedTriggers(database);
+        this.validateSchemaCompatibility(database, 5);
+        database.exec(readFileSync(findMigrationFile("5-to-6.sql"), "utf8"));
+        const updated = database.prepare(`
+          UPDATE schema_metadata
+          SET schema_version = 6
+          WHERE singleton_id = 1 AND schema_version = 5
+        `).run();
+        if (updated.changes !== 1) {
+          throw new SqliteWorkflowStoreSchemaCompatibilityError(
+            "schema version changed while applying migration 5-to-6",
+          );
+        }
+        version = 6;
+      }
+
+      if (version === 3) {
+        assertNoUserDefinedTriggers(database);
+        this.validateSchemaCompatibility(database, 3);
+        database.exec(readFileSync(findMigrationFile("3-to-4.sql"), "utf8"));
+        const updated = database.prepare(`
+          UPDATE schema_metadata
+          SET schema_version = 4
+          WHERE singleton_id = 1 AND schema_version = 3
+        `).run();
+        if (updated.changes !== 1) {
+          throw new SqliteWorkflowStoreSchemaCompatibilityError(
+            "schema version changed while applying migration 3-to-4",
+          );
+        }
+        version = 4;
+      }
+
       this.validateSchemaCompatibility(database, SCHEMA_VERSION);
       assertForeignKeysValid(database);
       database.exec("COMMIT");
@@ -1447,6 +1520,9 @@ export class SqliteWorkflowStore implements WorkflowStore {
       "workflow_events",
       "workflow_checkpoints",
       ...(version >= 2 ? ["agent_executions"] : []),
+      ...(version >= 4 ? ["workflow_approvals"] : []),
+      ...(version >= 5 ? ["retry_override_details"] : []),
+      ...(version >= 6 ? ["retry_override_approval_audit"] : []),
     ];
     assertApplicationTables(database, expectedTables);
 
@@ -1539,6 +1615,127 @@ export class SqliteWorkflowStore implements WorkflowStore {
 
     if (version >= 2) {
       assertAgentExecutionsTableCompatible(database);
+    }
+    if (version >= 4) {
+      assertTableColumns(database, "workflow_approvals", [
+        { name: "approval_id", type: "TEXT", notNull: true, primaryKeyPosition: 1 },
+        { name: "workflow_run_id", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+        { name: "step_id", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+        { name: "reason", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+        { name: "requested_by", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+        { name: "requested_at", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+        { name: "expires_at", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+        { name: "outcome", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+        { name: "decided_by", type: "TEXT", notNull: false, primaryKeyPosition: 0 },
+        { name: "decided_at", type: "TEXT", notNull: false, primaryKeyPosition: 0 },
+        { name: "decision_reason", type: "TEXT", notNull: false, primaryKeyPosition: 0 },
+      ]);
+      if (!hasCascadeForeignKey(database, "workflow_approvals", "workflow_run_id")) {
+        throw new SqliteWorkflowStoreSchemaCompatibilityError(
+          "workflow_approvals has an incompatible workflow foreign key",
+        );
+      }
+      assertNamedIndex(database, "workflow_approvals_by_workflow", "workflow_approvals", ["workflow_run_id", "requested_at", "approval_id"]);
+      assertNamedIndex(database, "workflow_approvals_pending", "workflow_approvals", ["outcome", "expires_at", "approval_id"]);
+    }
+    if (version >= 5) {
+      assertTableColumns(database, "retry_override_details", [
+        { name: "override_id", type: "TEXT", notNull: true, primaryKeyPosition: 1 },
+        { name: "workflow_run_id", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+        { name: "failed_execution_id", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+        { name: "agent_id", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+        { name: "agent_name", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+        { name: "original_max_attempts", type: "INTEGER", notNull: true, primaryKeyPosition: 0 },
+        { name: "authorized_additional_attempts", type: "INTEGER", notNull: true, primaryKeyPosition: 0 },
+        { name: "original_failure_code", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+        { name: "original_failure_message", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+        { name: "remediation_reason", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+        { name: "consumed", type: "INTEGER", notNull: true, primaryKeyPosition: 0 },
+        { name: "consumed_at", type: "TEXT", notNull: false, primaryKeyPosition: 0 },
+      ]);
+      assertNamedIndex(
+        database,
+        "retry_override_details_by_execution",
+        "retry_override_details",
+        ["workflow_run_id", "failed_execution_id"],
+      );
+      if (!hasIndexWithColumns(
+        database,
+        "retry_override_details",
+        ["workflow_run_id", "failed_execution_id"],
+        true,
+      )) {
+        throw new SqliteWorkflowStoreSchemaCompatibilityError(
+          "retry_override_details is missing its unique failed-execution constraint",
+        );
+      }
+      const overrideForeignKeys = database.prepare(
+        'PRAGMA foreign_key_list("retry_override_details")',
+      ).all();
+      const approvalReference = overrideForeignKeys.some((foreignKey) =>
+        readString(foreignKey, "table") === "workflow_approvals" &&
+        readString(foreignKey, "from") === "override_id" &&
+        readString(foreignKey, "to") === "approval_id" &&
+        readString(foreignKey, "on_delete").toUpperCase() === "CASCADE");
+      const executionReference = overrideForeignKeys
+        .filter((foreignKey) => readString(foreignKey, "table") === "agent_executions")
+        .sort((left, right) => readInteger(left, "seq") - readInteger(right, "seq"));
+      if (!approvalReference ||
+        executionReference.length !== 2 ||
+        readString(executionReference[0], "from") !== "workflow_run_id" ||
+        readString(executionReference[0], "to") !== "workflow_run_id" ||
+        readString(executionReference[1], "from") !== "failed_execution_id" ||
+        readString(executionReference[1], "to") !== "execution_id") {
+        throw new SqliteWorkflowStoreSchemaCompatibilityError(
+          "retry_override_details has incompatible approval or execution foreign keys",
+        );
+      }
+    }
+    if (version >= 6) {
+      assertTableColumns(database, "retry_override_approval_audit", [
+        { name: "approval_id", type: "TEXT", notNull: true, primaryKeyPosition: 1 },
+        { name: "retry_override_id", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+        { name: "payload_version", type: "INTEGER", notNull: true, primaryKeyPosition: 0 },
+        { name: "canonical_payload", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+        { name: "signature", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+        { name: "key_fingerprint", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+        { name: "nonce", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+        { name: "verified_at", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+        { name: "audit_metadata", type: "TEXT", notNull: true, primaryKeyPosition: 0 },
+      ]);
+      assertNamedIndex(
+        database,
+        "retry_override_approval_audit_by_actor",
+        "retry_override_approval_audit",
+        ["key_fingerprint", "verified_at"],
+      );
+      for (const column of ["retry_override_id", "signature", "nonce"]) {
+        if (!hasIndexWithColumns(
+          database,
+          "retry_override_approval_audit",
+          [column],
+          true,
+        )) {
+          throw new SqliteWorkflowStoreSchemaCompatibilityError(
+            `retry_override_approval_audit is missing its unique ${column} constraint`,
+          );
+        }
+      }
+      const auditForeignKeys = database.prepare(
+        'PRAGMA foreign_key_list("retry_override_approval_audit")',
+      ).all();
+      if (!auditForeignKeys.some((foreignKey) =>
+        readString(foreignKey, "table") === "workflow_approvals" &&
+        readString(foreignKey, "from") === "approval_id" &&
+        readString(foreignKey, "to") === "approval_id") ||
+        !auditForeignKeys.some((foreignKey) =>
+          readString(foreignKey, "table") === "retry_override_details" &&
+          readString(foreignKey, "from") === "retry_override_id" &&
+          readString(foreignKey, "to") === "override_id")) {
+        throw new SqliteWorkflowStoreSchemaCompatibilityError(
+          "retry_override_approval_audit has incompatible approval or override foreign keys",
+        );
+      }
     }
 
     assertSemanticCheckConstraints(database, version);

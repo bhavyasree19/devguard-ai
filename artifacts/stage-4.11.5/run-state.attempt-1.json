@@ -1,0 +1,11 @@
+{
+  "runId": "engineering-acceptance-4-11-5-20261223042221-deae32a9",
+  "databasePath": "C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-ai\\artifacts\\stage-4.11.5\\engineering-acceptance-attempt-1.sqlite",
+  "repositoryRoot": "C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-ai\\artifacts\\stage-4.11.5\\repository-20261223042221-deae32a9",
+  "worktreeRoot": "C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-stage-4-11-5-worktree-20261223042221-deae32a9",
+  "branch": "devguard-stage-4-11-5-20261223042221-deae32a9",
+  "approvalId": "",
+  "baselineSourceSha256": "9c40e2c02594577b1f1cbcfe970a7f17d0a822c550935fcda9fb5c85bcc52f7f",
+  "startedAt": "2026-12-23T04:22:21.067Z",
+  "sonarSkipped": true
+}

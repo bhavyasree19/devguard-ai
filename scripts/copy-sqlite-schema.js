@@ -55,3 +55,57 @@ mkdirSync(dirname(retryMigrationDestination), { recursive: true });
 copyFileSync(schemaSource, schemaDestination);
 copyFileSync(migrationSource, migrationDestination);
 copyFileSync(retryMigrationSource, retryMigrationDestination);
+const approvalMigrationSource = resolve(
+  projectRoot,
+  "src",
+  "orchestration",
+  "persistence",
+  "migrations",
+  "3-to-4.sql",
+);
+const approvalMigrationDestination = resolve(
+  projectRoot,
+  "dist",
+  "orchestration",
+  "persistence",
+  "migrations",
+  "3-to-4.sql",
+);
+const retryOverrideMigrationSource = resolve(
+  projectRoot,
+  "src",
+  "orchestration",
+  "persistence",
+  "migrations",
+  "4-to-5.sql",
+);
+const retryOverrideMigrationDestination = resolve(
+  projectRoot,
+  "dist",
+  "orchestration",
+  "persistence",
+  "migrations",
+  "4-to-5.sql",
+);
+const signedApprovalMigrationSource = resolve(
+  projectRoot,
+  "src",
+  "orchestration",
+  "persistence",
+  "migrations",
+  "5-to-6.sql",
+);
+const signedApprovalMigrationDestination = resolve(
+  projectRoot,
+  "dist",
+  "orchestration",
+  "persistence",
+  "migrations",
+  "5-to-6.sql",
+);
+mkdirSync(dirname(approvalMigrationDestination), { recursive: true });
+copyFileSync(approvalMigrationSource, approvalMigrationDestination);
+mkdirSync(dirname(retryOverrideMigrationDestination), { recursive: true });
+copyFileSync(retryOverrideMigrationSource, retryOverrideMigrationDestination);
+mkdirSync(dirname(signedApprovalMigrationDestination), { recursive: true });
+copyFileSync(signedApprovalMigrationSource, signedApprovalMigrationDestination);

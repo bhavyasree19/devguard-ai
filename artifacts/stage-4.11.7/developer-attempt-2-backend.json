@@ -1,0 +1,20 @@
+{
+  "outcome": "succeeded",
+  "output": {
+    "taskId": "51e4de9b-8528-4693-9dff-99ca2df3e202",
+    "workflowRunId": "engineering-acceptance-4-11-7-20261223053558-857a54f0",
+    "executionId": "51e4de9b-8528-4693-9dff-99ca2df3e202",
+    "provider": "ollama",
+    "model": "ollama:qwen2.5-coder:7b",
+    "modelResponseValid": true,
+    "proposedFiles": [
+      "src/password-reset.js"
+    ],
+    "actualChangedFiles": [
+      "src/password-reset.js"
+    ],
+    "patchApplied": true,
+    "patchSizeBytes": 415,
+    "durationMs": 57737
+  }
+}

@@ -6,6 +6,10 @@ import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { Worker } from "node:worker_threads";
 import {
+  AgentExecutionSchema,
+  type AgentExecution,
+} from "../../../src/orchestration/execution/execution-contracts";
+import {
   CheckpointSchema,
   WorkflowDefinitionSchema,
   WorkflowStateSchema,
@@ -33,6 +37,8 @@ import {
   SqliteWorkflowStoreInitializationError,
   SqliteWorkflowStoreSchemaCompatibilityError,
 } from "../../../src/orchestration/persistence/sqlite-store";
+import { SqliteApprovalStore } from "../../../src/orchestration/persistence/sqlite-approval-store";
+import { SqliteExecutionStore } from "../../../src/orchestration/persistence/sqlite-execution-store";
 
 const definition = WorkflowDefinitionSchema.parse({
   id: "delivery",
@@ -119,6 +125,9 @@ function downgradeToVersion1(databasePath: string): void {
   const database = new DatabaseSync(databasePath, {
     enableForeignKeyConstraints: true,
   });
+  database.exec("DROP TABLE IF EXISTS retry_override_approval_audit");
+  database.exec("DROP TABLE IF EXISTS retry_override_details");
+  database.exec("DROP TABLE IF EXISTS workflow_approvals");
   database.exec("DROP TABLE agent_executions");
   database.prepare(`
     UPDATE schema_metadata SET schema_version = 1 WHERE singleton_id = 1
@@ -130,6 +139,9 @@ function downgradeToVersion2(databasePath: string): void {
   const database = new DatabaseSync(databasePath, {
     enableForeignKeyConstraints: true,
   });
+  database.exec("DROP TABLE IF EXISTS retry_override_approval_audit");
+  database.exec("DROP TABLE IF EXISTS retry_override_details");
+  database.exec("DROP TABLE IF EXISTS workflow_approvals");
   database.exec("DROP TABLE agent_executions");
   database.exec(readFileSync(
     resolve(
@@ -144,6 +156,42 @@ function downgradeToVersion2(databasePath: string): void {
   ));
   database.prepare(`
     UPDATE schema_metadata SET schema_version = 2 WHERE singleton_id = 1
+  `).run();
+  database.close();
+}
+
+function downgradeToVersion3(databasePath: string): void {
+  const database = new DatabaseSync(databasePath, {
+    enableForeignKeyConstraints: true,
+  });
+  database.exec("DROP TABLE IF EXISTS retry_override_approval_audit");
+  database.exec("DROP TABLE IF EXISTS retry_override_details");
+  database.exec("DROP TABLE IF EXISTS workflow_approvals");
+  database.prepare(`
+    UPDATE schema_metadata SET schema_version = 3 WHERE singleton_id = 1
+  `).run();
+  database.close();
+}
+
+function downgradeToVersion4(databasePath: string): void {
+  const database = new DatabaseSync(databasePath, {
+    enableForeignKeyConstraints: true,
+  });
+  database.exec("DROP TABLE retry_override_approval_audit");
+  database.exec("DROP TABLE retry_override_details");
+  database.prepare(`
+    UPDATE schema_metadata SET schema_version = 4 WHERE singleton_id = 1
+  `).run();
+  database.close();
+}
+
+function downgradeToVersion5(databasePath: string): void {
+  const database = new DatabaseSync(databasePath, {
+    enableForeignKeyConstraints: true,
+  });
+  database.exec("DROP TABLE retry_override_approval_audit");
+  database.prepare(`
+    UPDATE schema_metadata SET schema_version = 5 WHERE singleton_id = 1
   `).run();
   database.close();
 }
@@ -302,14 +350,18 @@ describe("SQLite WorkflowStore integration", () => {
     });
     expect(database.prepare(
       "SELECT schema_version FROM schema_metadata WHERE singleton_id = 1",
-    ).get()?.schema_version).toBe(3);
+    ).get()?.schema_version).toBe(6);
+    expect(database.prepare(`
+      SELECT name FROM sqlite_master
+      WHERE type = 'table' AND name = 'retry_override_details'
+    `).get()).toBeDefined();
     expect(database.prepare("PRAGMA foreign_keys").get()?.foreign_keys).toBe(1);
     expect(database.prepare("PRAGMA journal_mode").get()?.journal_mode).toBe("wal");
     expect(database.prepare("PRAGMA synchronous").get()?.synchronous).toBe(2);
     database.close();
   });
 
-  it("reopens a valid initialized version-3 database", () => {
+  it("reopens a valid initialized version-6 database", () => {
     store.createWorkflowRun({
       workflowRunId: "run-1",
       definition,
@@ -336,7 +388,7 @@ describe("SQLite WorkflowStore integration", () => {
       probe.close();
     });
 
-    it("accepts an injected, already-initialized version-3 DatabaseSync connection", () => {
+    it("accepts an injected, already-initialized version-4 DatabaseSync connection", () => {
       store.createWorkflowRun({
         workflowRunId: "run-1",
         definition,
@@ -497,7 +549,7 @@ describe("SQLite WorkflowStore integration", () => {
     });
     expect(database.prepare(
       "SELECT schema_version FROM schema_metadata WHERE singleton_id = 1",
-    ).get()?.schema_version).toBe(3);
+    ).get()?.schema_version).toBe(6);
     expect(database.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
     database.close();
   });
@@ -536,7 +588,7 @@ describe("SQLite WorkflowStore integration", () => {
     });
     expect(verify.prepare(`
       SELECT schema_version FROM schema_metadata WHERE singleton_id = 1
-    `).get()?.schema_version).toBe(3);
+    `).get()?.schema_version).toBe(6);
     expect(verify.prepare(`
       SELECT * FROM agent_executions ORDER BY execution_id
     `).all()).toEqual(executionsBefore);
@@ -577,6 +629,311 @@ describe("SQLite WorkflowStore integration", () => {
     expect(verify.prepare(`
       SELECT name FROM sqlite_schema WHERE type = 'table' AND name = 'agent_executions_v3'
     `).get()).toBeUndefined();
+    verify.close();
+  });
+
+  it("migrates a complete v3 database through v6 and preserves workflow data", () => {
+    const v3Path = join(temporaryDirectory, "v3.db");
+    const initialStore = new SqliteWorkflowStore(v3Path);
+    initialStore.createWorkflowRun({
+      workflowRunId: "run-v3",
+      definition,
+      state: makeState("run-v3"),
+    });
+    initialStore.close();
+    downgradeToVersion3(v3Path);
+
+    const migrated = new SqliteWorkflowStore(v3Path);
+    expect(migrated.getWorkflowState("run-v3").revision).toBe(1);
+    migrated.close();
+
+    const verify = new DatabaseSync(v3Path);
+    expect(verify.prepare(
+      "SELECT schema_version FROM schema_metadata WHERE singleton_id = 1",
+    ).get()?.schema_version).toBe(6);
+    expect(verify.prepare(`
+      SELECT name FROM sqlite_master
+      WHERE type = 'table' AND name = 'workflow_approvals'
+    `).get()).toBeDefined();
+    verify.close();
+  });
+
+  it("migrates schema v4 through v6 without changing workflows, approvals, executions, or lineage", () => {
+    const v4Path = join(temporaryDirectory, "v4.db");
+    const initialStore = new SqliteWorkflowStore(v4Path);
+    initialStore.createWorkflowRun({
+      workflowRunId: "run-v4",
+      definition,
+      state: makeState("run-v4"),
+    });
+
+    const stateBefore = initialStore.getWorkflowState("run-v4");
+    initialStore.close();
+
+    const executions = new SqliteExecutionStore(v4Path);
+    const failedAttempt = AgentExecutionSchema.parse({
+      executionId: "failed-v4",
+      workflowRunId: "run-v4",
+      stepId: "analyze",
+      agentId: "analyst",
+      correlationId: "correlation-v4",
+      attempt: 1,
+      isRetry: false,
+      status: "pending",
+      input: { task: "migration preservation" },
+    });
+    executions.createExecution(failedAttempt);
+    const runningFailure = AgentExecutionSchema.parse({
+      ...failedAttempt,
+      status: "running",
+      startedAt: "2026-12-22T10:00:00.000Z",
+    });
+    executions.updateExecution({
+      executionId: failedAttempt.executionId,
+      expectedRevision: 1,
+      execution: runningFailure,
+    });
+    const failed = AgentExecutionSchema.parse({
+      ...runningFailure,
+      status: "failed",
+      completedAt: "2026-12-22T10:00:01.000Z",
+      error: { code: "MIGRATION_FIXTURE_FAILURE", message: "Failed parent attempt" },
+    });
+    executions.updateExecution({
+      executionId: failedAttempt.executionId,
+      expectedRevision: 2,
+      execution: failed,
+    });
+
+    const retryAttempt: AgentExecution = AgentExecutionSchema.parse({
+      ...failedAttempt,
+      executionId: "retry-v4",
+      parentExecutionId: failedAttempt.executionId,
+      attempt: 2,
+      isRetry: true,
+      status: "pending",
+    });
+    executions.createExecution(retryAttempt);
+    const runningRetry = AgentExecutionSchema.parse({
+      ...retryAttempt,
+      status: "running",
+      startedAt: "2026-12-22T10:01:00.000Z",
+    });
+    executions.updateExecution({
+      executionId: retryAttempt.executionId,
+      expectedRevision: 1,
+      execution: runningRetry,
+    });
+    const succeededRetry = AgentExecutionSchema.parse({
+      ...runningRetry,
+      status: "succeeded",
+      completedAt: "2026-12-22T10:01:01.000Z",
+      output: { preserved: true },
+    });
+    executions.updateExecution({
+      executionId: retryAttempt.executionId,
+      expectedRevision: 2,
+      execution: succeededRetry,
+    });
+    executions.close();
+
+    const approvalDatabase = new DatabaseSync(v4Path, {
+      enableForeignKeyConstraints: true,
+    });
+    const approvals = new SqliteApprovalStore(approvalDatabase);
+    approvals.request({
+      approvalId: "approval-v4",
+      workflowRunId: "run-v4",
+      stepId: "analyze",
+      reason: "Preserve this approval through migration",
+      requestedBy: "migration-test",
+      requestedAt: "2026-12-22T10:02:00.000Z",
+      expiresAt: "2026-12-24T10:02:00.000Z",
+    });
+    approvals.decide({
+      approvalId: "approval-v4",
+      outcome: "approved",
+      decidedBy: "migration-test-approver",
+      decidedAt: "2026-12-22T10:03:00.000Z",
+    });
+    approvalDatabase.close();
+
+    downgradeToVersion4(v4Path);
+
+    const readSnapshot = (path: string) => {
+      const database = new DatabaseSync(path, { readOnly: true });
+      try {
+        return {
+          workflows: database.prepare(
+            "SELECT * FROM workflow_runs WHERE workflow_run_id = 'run-v4'",
+          ).all(),
+          executions: database.prepare(
+            "SELECT * FROM agent_executions WHERE workflow_run_id = 'run-v4' ORDER BY attempt",
+          ).all(),
+          approvals: database.prepare(
+            "SELECT * FROM workflow_approvals WHERE workflow_run_id = 'run-v4'",
+          ).all(),
+        };
+      } finally {
+        database.close();
+      }
+    };
+    const snapshotBefore = readSnapshot(v4Path);
+
+    const migrated = new SqliteWorkflowStore(v4Path);
+    expect(migrated.getWorkflowState("run-v4")).toEqual(stateBefore);
+    migrated.close();
+    const verify = new DatabaseSync(v4Path);
+    expect(verify.prepare(
+      "SELECT schema_version FROM schema_metadata WHERE singleton_id = 1",
+    ).get()?.schema_version).toBe(6);
+    expect(verify.prepare(`
+      SELECT name FROM sqlite_master
+      WHERE type = 'table' AND name = 'retry_override_details'
+    `).get()).toBeDefined();
+    expect(readSnapshot(v4Path)).toEqual(snapshotBefore);
+    expect(verify.prepare(
+      "SELECT COUNT(*) AS count FROM retry_override_details",
+    ).get()?.count).toBe(0);
+    expect(verify.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
+    const overrideForeignKeys = verify.prepare(
+      'PRAGMA foreign_key_list("retry_override_details")',
+    ).all();
+    expect(overrideForeignKeys.map((row) => row.table)).toContain("workflow_approvals");
+    expect(overrideForeignKeys.map((row) => row.table)).toContain("agent_executions");
+    expect(verify.prepare('PRAGMA index_list("retry_override_details")').all()
+      .some((index) => index.unique === 1)).toBe(true);
+    expect(verify.prepare(`
+      SELECT parent_execution_id FROM agent_executions WHERE execution_id = 'retry-v4'
+    `).get()?.parent_execution_id).toBe("failed-v4");
+    verify.close();
+
+    const reopened = new SqliteWorkflowStore(v4Path);
+    expect(reopened.getWorkflowState("run-v4")).toEqual(stateBefore);
+    reopened.close();
+    expect(readSnapshot(v4Path)).toEqual(snapshotBefore);
+    const reopenedDatabase = new DatabaseSync(v4Path, { readOnly: true });
+    expect(reopenedDatabase.prepare(
+      "SELECT schema_version FROM schema_metadata WHERE singleton_id = 1",
+    ).get()?.schema_version).toBe(6);
+    reopenedDatabase.close();
+  });
+
+  it("migrates schema v5 to v6 additively without changing retained records", () => {
+    const v5Path = join(temporaryDirectory, "v5-additive.db");
+    const initialStore = new SqliteWorkflowStore(v5Path);
+    initialStore.createWorkflowRun({
+      workflowRunId: "run-v5",
+      definition,
+      state: makeState("run-v5"),
+    });
+    const stateBefore = initialStore.getWorkflowState("run-v5");
+    initialStore.close();
+
+    const executions = new SqliteExecutionStore(v5Path);
+    const pendingExecution = AgentExecutionSchema.parse({
+      executionId: "failed-v5",
+      workflowRunId: "run-v5",
+      stepId: "analyze",
+      agentId: "analyst",
+      correlationId: "correlation-v5",
+      attempt: 1,
+      isRetry: false,
+      status: "pending",
+      input: { task: "preserve schema-v5 history" },
+    });
+    executions.createExecution(pendingExecution);
+    const runningExecution = AgentExecutionSchema.parse({
+      ...pendingExecution,
+      status: "running",
+      startedAt: "2026-12-22T10:00:00.000Z",
+    });
+    executions.updateExecution({
+      executionId: pendingExecution.executionId,
+      expectedRevision: 1,
+      execution: runningExecution,
+    });
+    const failedExecution = AgentExecutionSchema.parse({
+      ...runningExecution,
+      status: "failed",
+      completedAt: "2026-12-22T10:00:01.000Z",
+      error: { code: "ORIGINAL_FAILURE", message: "Must remain unchanged" },
+    });
+    executions.updateExecution({
+      executionId: failedExecution.executionId,
+      expectedRevision: 2,
+      execution: failedExecution,
+    });
+    executions.close();
+
+    const snapshotBefore = (): unknown => {
+      const database = new DatabaseSync(v5Path, { readOnly: true });
+      try {
+        return {
+          workflow: database.prepare(
+            "SELECT * FROM workflow_runs WHERE workflow_run_id = 'run-v5'",
+          ).all(),
+          execution: database.prepare(
+            "SELECT * FROM agent_executions WHERE execution_id = 'failed-v5'",
+          ).all(),
+        };
+      } finally {
+        database.close();
+      }
+    };
+    const recordsBefore = snapshotBefore();
+    downgradeToVersion5(v5Path);
+
+    const migrated = new SqliteWorkflowStore(v5Path);
+    expect(migrated.getWorkflowState("run-v5")).toEqual(stateBefore);
+    migrated.close();
+    const verify = new DatabaseSync(v5Path, { readOnly: true });
+    expect(verify.prepare(
+      "SELECT schema_version FROM schema_metadata WHERE singleton_id = 1",
+    ).get()?.schema_version).toBe(6);
+    expect(verify.prepare(
+      "SELECT COUNT(*) AS count FROM retry_override_approval_audit",
+    ).get()?.count).toBe(0);
+    expect(verify.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
+    verify.close();
+    expect(snapshotBefore()).toEqual(recordsBefore);
+  });
+
+  it("rolls back v4-to-v5 DDL and version metadata when migration is interrupted", () => {
+    const interruptedPath = join(temporaryDirectory, "interrupted-v4.db");
+    const initialStore = new SqliteWorkflowStore(interruptedPath);
+    initialStore.createWorkflowRun({
+      workflowRunId: "run-interrupted",
+      definition,
+      state: makeState("run-interrupted"),
+    });
+    const stateBefore = initialStore.getWorkflowState("run-interrupted");
+    initialStore.close();
+    downgradeToVersion4(interruptedPath);
+
+    const setup = new DatabaseSync(interruptedPath);
+    setup.exec(`
+      CREATE INDEX retry_override_details_by_execution
+      ON workflow_runs(workflow_id)
+    `);
+    setup.close();
+
+    expect(() => new SqliteWorkflowStore(interruptedPath)).toThrow();
+
+    const verify = new DatabaseSync(interruptedPath, {
+      enableForeignKeyConstraints: true,
+    });
+    expect(verify.prepare(
+      "SELECT schema_version FROM schema_metadata WHERE singleton_id = 1",
+    ).get()?.schema_version).toBe(4);
+    expect(verify.prepare(`
+      SELECT name FROM sqlite_master
+      WHERE type = 'table' AND name = 'retry_override_details'
+    `).get()).toBeUndefined();
+    expect(verify.prepare(
+      "SELECT state_json FROM workflow_runs WHERE workflow_run_id = 'run-interrupted'",
+    ).get()?.state_json).toBe(JSON.stringify(stateBefore.state));
+    expect(verify.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
     verify.close();
   });
 
@@ -775,7 +1132,7 @@ describe("SQLite WorkflowStore integration", () => {
     const database = new DatabaseSync(databasePath);
     expect(database.prepare(
       "SELECT schema_version FROM schema_metadata WHERE singleton_id = 1",
-    ).get()?.schema_version).toBe(3);
+    ).get()?.schema_version).toBe(6);
     expect(database.prepare(`
       SELECT COUNT(*) AS count FROM sqlite_master
       WHERE type = 'table' AND name = 'agent_executions'
@@ -861,7 +1218,7 @@ describe("SQLite WorkflowStore integration", () => {
 
     const database = new DatabaseSync(unsupportedPath);
     database.prepare(
-      "UPDATE schema_metadata SET schema_version = 4 WHERE singleton_id = 1",
+      "UPDATE schema_metadata SET schema_version = 7 WHERE singleton_id = 1",
     ).run();
     const tablesBefore = database.prepare(`
       SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name
@@ -873,7 +1230,7 @@ describe("SQLite WorkflowStore integration", () => {
     const verify = new DatabaseSync(unsupportedPath);
     expect(verify.prepare(
       "SELECT schema_version FROM schema_metadata WHERE singleton_id = 1",
-    ).get()?.schema_version).toBe(4);
+    ).get()?.schema_version).toBe(7);
     expect(verify.prepare(`
       SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name
     `).all().map((row) => row.name)).toEqual(tablesBefore);
@@ -905,10 +1262,19 @@ describe("SQLite WorkflowStore integration", () => {
       "migrations",
       "2-to-3.sql",
     );
+    const compiledRetryOverrideMigration = resolve(
+      projectRoot,
+      "dist",
+      "orchestration",
+      "persistence",
+      "migrations",
+      "4-to-5.sql",
+    );
     const compiledOrchestration = resolve(projectRoot, "dist", "orchestration");
     expect(existsSync(compiledSchema)).toBe(true);
     expect(existsSync(compiledMigration)).toBe(true);
     expect(existsSync(compiledRetryMigration)).toBe(true);
+    expect(existsSync(compiledRetryOverrideMigration)).toBe(true);
 
     const scriptFor = (compiledStore: string, databasePath: string) => `
       const { SqliteWorkflowStore } = require(${JSON.stringify(compiledStore)});
@@ -920,7 +1286,7 @@ describe("SQLite WorkflowStore integration", () => {
         "SELECT schema_version FROM schema_metadata WHERE singleton_id = 1",
       ).get();
       database.close();
-      if (!row || row.schema_version !== 3) throw new Error("schema was not initialized");
+      if (!row || row.schema_version !== 6) throw new Error("schema was not initialized");
     `;
     const projectDatabase = join(temporaryDirectory, "compiled-project.db");
     execFileSync(process.execPath, [

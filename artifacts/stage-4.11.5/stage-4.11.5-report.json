@@ -1,0 +1,18 @@
+{
+  "stage": "4.11.5",
+  "verdict": "PARTIALLY_VERIFIED",
+  "workflowRunId": "engineering-acceptance-4-11-5-20261223042544-5de0e3c1",
+  "approval": { "decidedBy": "Bhavya Sree Chennamsetty", "outcome": "approved", "step": "manager-plan" },
+  "persistedWorkflow": { "status": "running", "revision": 19, "finalized": false },
+  "agents": {
+    "succeeded": ["product-analyst", "architecture-impact-analyst", "engineering-manager(plan)", "developer", "qa-test-intelligence", "security-red-team", "performance-resilience"],
+    "failed": [{ "agent": "code-review-debate", "executionId": "270a791c-5389-4243-8f37-262e773e6470", "code": "UNGROUNDED_REVIEW_EVIDENCE" }],
+    "notRun": ["cicd-release", "recovery-documentation", "engineering-manager(final)"]
+  },
+  "killDemo": { "report": "kill-demo/kill-demo-report.json", "allChecksPassed": true, "backend": "deterministic test backend, no model", "classification": "resumable", "outcome": "unchanged" },
+  "quality": "see quality-results.json",
+  "sonarQube": "NOT_RUN",
+  "retainedDatabaseSha256Unchanged": true,
+  "retryOrOverrideUsed": false,
+  "details": "see stage-4.11.5-report.md"
+}

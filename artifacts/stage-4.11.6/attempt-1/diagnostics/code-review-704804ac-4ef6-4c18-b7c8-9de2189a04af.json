@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-12-23T05:03:11.292Z",
+  "workflowRunId": "stage-4-11-6-live-review-20261223050033-a7977bd0",
+  "stepId": "code-review",
+  "executionId": "704804ac-4ef6-4c18-b7c8-9de2189a04af",
+  "failureCode": "INVALID_LINE_REFERENCE",
+  "failureMessage": "Finding \"1\" cited line number src/password-reset.js:2 that does not hold the quoted snippet in the declared repository_file source version",
+  "rejectedReferences": [
+    "src/password-reset.js:2"
+  ],
+  "rawModelOutput": "{\n  \"reviewId\": \"704804ac-4ef6-4c18-b7c8-9de2189a04af\",\n  \"commitOrDiffReference\": \"working-tree:4a64a3ce7438\",\n  \"changedFiles\": [\n    \"src/password-reset.js\"\n  ],\n  \"findings\": [\n    {\n      \"findingId\": \"1\",\n      \"kind\": \"verified_finding\",\n      \"confirmationStatus\": \"confirmed\",\n      \"severity\": \"Informational\",\n      \"category\": \"correctness\",\n      \"affectedFile\": \"src/password-reset.js\",\n      \"lineNumber\": 2,\n      \"evidenceSource\": \"repository_file\",\n      \"evidenceSnippet\": \"function validateResetToken(token, expiresAt, now = Date.now()) {\",\n      \"explanation\": \"The current implementation does not perform any validation on the `now` parameter. If `now` is undefined, it will default to the current time, which is not aligned with the requirement to handle `now` as a supplied value.\",\n      \"remediation\": \"Add a check to ensure `now` is not undefined. If it is, the function should throw an error or handle it appropriately.\"\n    }\n  ],\n  \"debateRounds\": [],\n  \"evidenceReferences\": [\n    \"src/password-reset.js:2| function validateResetToken(token, expiresAt, now = Date.now()) {\"\n  ],\n  \"unresolvedDisagreements\": [],\n  \"verdict\": \"REQUEST_CHANGES\",\n  \"confidence\": 1\n}"
+}

@@ -30,6 +30,8 @@ export const AgentExecutionSchema = z.object({
   correlationId: z.string().trim().min(1),
   attempt: z.number().int().positive(),
   isRetry: z.boolean().default(false),
+  remediationReason: z.string().trim().min(1).max(4000).optional(),
+  retryOverrideId: z.string().trim().min(1).optional(),
   status: AgentExecutionStatusSchema,
   startedAt: z.string().datetime({ offset: true }).optional(),
   completedAt: z.string().datetime({ offset: true }).optional(),
@@ -51,6 +53,9 @@ export const AgentExecutionSchema = z.object({
 
   if (execution.isRetry && !execution.parentExecutionId) {
     addIssue("parentExecutionId", "Retry executions require a parent execution");
+  }
+  if (execution.retryOverrideId && !execution.isRetry) {
+    addIssue("retryOverrideId", "Retry override IDs are valid only for retry executions");
   }
 
   if (execution.status === "pending") {
@@ -107,6 +112,8 @@ export const CreateAgentExecutionInputSchema = z.object({
   correlationId: z.string().trim().min(1),
   attempt: z.number().int().positive(),
   isRetry: z.boolean().default(false),
+  remediationReason: z.string().trim().min(1).max(4000).optional(),
+  retryOverrideId: z.string().trim().min(1).optional(),
   input: ExecutionJsonValueSchema,
 }).strict();
 export type CreateAgentExecutionInput = z.input<typeof CreateAgentExecutionInputSchema>;

@@ -1,0 +1,50 @@
+{
+  "stage": "4.11.6-live-review",
+  "workflowRunId": "stage-4-11-6-live-review-20261223050033-a7977bd0",
+  "databasePath": "C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-ai\\artifacts\\stage-4.11.6\\live-review-20261223050033-a7977bd0.sqlite",
+  "worktreeRoot": "C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-stage-4-11-6-worktree-20261223050033-a7977bd0",
+  "branch": "devguard-stage-4-11-6-20261223050033-a7977bd0",
+  "baselineSourceSha256": "9c40e2c02594577b1f1cbcfe970a7f17d0a822c550935fcda9fb5c85bcc52f7f",
+  "startedAt": "2026-12-23T05:00:34.575Z",
+  "sonar": "NOT_RUN",
+  "developer": {
+    "executionId": "731cf7aa-7749-41ef-824b-a243ee506551",
+    "status": "succeeded"
+  },
+  "regressionTests": {
+    "exitCode": 0,
+    "results": [
+      "tests/password-reset.test.js: validateResetToken accepts a non-empty token before its expiry: passed",
+      "tests/password-reset.test.js: validateResetToken rejects an expired token: passed",
+      "tests/password-reset.test.js: validateResetToken rejects a missing token: passed",
+      "tests/password-reset.test.js: validateResetToken rejects a non-string or blank token: passed"
+    ]
+  },
+  "reviewerInput": {
+    "commitOrDiffReference": "working-tree:4a64a3ce7438",
+    "diff": "diff --git a/src/password-reset.js b/src/password-reset.js\nindex 534b636..89d7599 100644\n--- a/src/password-reset.js\n+++ b/src/password-reset.js\n@@ -1,7 +1,10 @@\n \"use strict\";\n \n function validateResetToken(token, expiresAt, now = Date.now()) {\n-return true;\n+if (!token || typeof token !== 'string' || token.trim() === '') return false;\n+if (!Number.isFinite(expiresAt)) return false;\n+if (now === undefined) now = Date.now();\n+return expiresAt > now;\n }\n \n module.exports = { validateResetToken };",
+    "requirements": [
+      "Return false without throwing for a missing, non-string, or blank token.",
+      "Return true only when the token is valid and expiresAt is greater than now.",
+      "When now is supplied, compare expiresAt against that supplied value; do not compare it against Date.now()."
+    ],
+    "verifiedTestResults": [
+      "tests/password-reset.test.js: validateResetToken accepts a non-empty token before its expiry: passed",
+      "tests/password-reset.test.js: validateResetToken rejects an expired token: passed",
+      "tests/password-reset.test.js: validateResetToken rejects a missing token: passed",
+      "tests/password-reset.test.js: validateResetToken rejects a non-string or blank token: passed"
+    ],
+    "diffSha256": "4a64a3ce7438f045e4de8e8fa7a45883b259caa609ca642349390dd32bf47596",
+    "currentFileSha256": "f7c4c5d037fb15e45f348ea3900657c451d0d75f33d0d5aa77ca75c95d819546"
+  },
+  "codeReview": {
+    "executionId": "704804ac-4ef6-4c18-b7c8-9de2189a04af",
+    "status": "failed",
+    "persistedStatus": "failed",
+    "output": null,
+    "error": {
+      "code": "INVALID_LINE_REFERENCE",
+      "message": "Finding \"1\" cited line number src/password-reset.js:2 that does not hold the quoted snippet in the declared repository_file source version"
+    }
+  }
+}

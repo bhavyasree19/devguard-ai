@@ -1,0 +1,120 @@
+{
+  "stage": "4.11.5-kill-demo",
+  "note": "Deterministic test backend (no model). Real process, real SQLite, real orchestrator and RecoveryReconciler.",
+  "databasePath": "C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-ai\\artifacts\\stage-4.11.5\\kill-demo\\kill-demo.sqlite",
+  "workflowRunId": "stage-4-11-5-kill-demo",
+  "childPid": 17848,
+  "killedAt": "2026-12-23T04:45:45.854Z",
+  "killMethod": "child.kill() from parent (forceful termination on Windows)",
+  "childExit": {
+    "code": null,
+    "signal": "SIGTERM"
+  },
+  "beforeKill": {
+    "status": "running",
+    "revision": 2,
+    "completedStepIds": [],
+    "stepStates": [
+      {
+        "stepId": "killed-step",
+        "status": "running",
+        "startedAt": "2026-12-23T04:45:45.739Z",
+        "executionId": "f86dc83a-1015-44cf-a873-7768e65cdda1",
+        "attemptCount": 1,
+        "executionHistory": [
+          {
+            "executionId": "f86dc83a-1015-44cf-a873-7768e65cdda1",
+            "attempt": 1,
+            "startedAt": "2026-12-23T04:45:45.739Z",
+            "outcome": "running"
+          }
+        ]
+      }
+    ],
+    "executions": [
+      {
+        "executionId": "f86dc83a-1015-44cf-a873-7768e65cdda1",
+        "status": "running",
+        "attempt": 1,
+        "completedAt": null
+      }
+    ]
+  },
+  "afterKill": {
+    "status": "running",
+    "revision": 2,
+    "completedStepIds": [],
+    "stepStates": [
+      {
+        "stepId": "killed-step",
+        "status": "running",
+        "startedAt": "2026-12-23T04:45:45.739Z",
+        "executionId": "f86dc83a-1015-44cf-a873-7768e65cdda1",
+        "attemptCount": 1,
+        "executionHistory": [
+          {
+            "executionId": "f86dc83a-1015-44cf-a873-7768e65cdda1",
+            "attempt": 1,
+            "startedAt": "2026-12-23T04:45:45.739Z",
+            "outcome": "running"
+          }
+        ]
+      }
+    ],
+    "executions": [
+      {
+        "executionId": "f86dc83a-1015-44cf-a873-7768e65cdda1",
+        "status": "running",
+        "attempt": 1,
+        "completedAt": null
+      }
+    ]
+  },
+  "recovery": {
+    "classification": "resumable",
+    "findingReasons": [
+      "Step and execution are both running; liveness cannot be determined from persisted state alone"
+    ],
+    "outcome": "unchanged",
+    "detail": "No safely-reconcilable step found."
+  },
+  "afterRecovery": {
+    "status": "running",
+    "revision": 2,
+    "completedStepIds": [],
+    "stepStates": [
+      {
+        "stepId": "killed-step",
+        "status": "running",
+        "startedAt": "2026-12-23T04:45:45.739Z",
+        "executionId": "f86dc83a-1015-44cf-a873-7768e65cdda1",
+        "attemptCount": 1,
+        "executionHistory": [
+          {
+            "executionId": "f86dc83a-1015-44cf-a873-7768e65cdda1",
+            "attempt": 1,
+            "startedAt": "2026-12-23T04:45:45.739Z",
+            "outcome": "running"
+          }
+        ]
+      }
+    ],
+    "executions": [
+      {
+        "executionId": "f86dc83a-1015-44cf-a873-7768e65cdda1",
+        "status": "running",
+        "attempt": 1,
+        "completedAt": null
+      }
+    ]
+  },
+  "checks": {
+    "childReachedBackendWithRunningExecutionPersisted": true,
+    "childTerminatedExternally": true,
+    "executionStillRunningAfterKill": true,
+    "noSuccessInferred": true,
+    "exactlyOneExecutionNoAutomaticRetry": true,
+    "reconcilerClassifiedAndLeftUnchanged": true
+  },
+  "allChecksPassed": true
+}

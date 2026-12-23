@@ -1,0 +1,288 @@
+{
+  "runId": "engineering-acceptance-4-11-5-20261223042544-5de0e3c1",
+  "executions": [
+    {
+      "stepId": "requirements",
+      "agentId": "product-analyst",
+      "executionId": "49838490-e25c-4a79-9d08-efa48a536061",
+      "status": "succeeded",
+      "attempt": 1,
+      "startedAt": "2026-12-23T04:25:46.011Z",
+      "completedAt": "2026-12-23T04:27:06.801Z"
+    },
+    {
+      "stepId": "architecture-impact",
+      "agentId": "architecture-impact-analyst",
+      "executionId": "aa6c4877-757c-40ba-8022-44c880de72cc",
+      "status": "succeeded",
+      "attempt": 1,
+      "startedAt": "2026-12-23T04:27:06.839Z",
+      "completedAt": "2026-12-23T04:28:01.695Z"
+    },
+    {
+      "stepId": "manager-plan",
+      "agentId": "engineering-manager",
+      "executionId": "7e192a32-9ef1-4001-93b8-7f8f68f746c8",
+      "status": "succeeded",
+      "attempt": 1,
+      "startedAt": "2026-12-23T04:28:01.731Z",
+      "completedAt": "2026-12-23T04:31:24.713Z"
+    }
+  ],
+  "product": {
+    "requirementId": "49838490-e25c-4a79-9d08-efa48a536061",
+    "summary": "Implement a function to validate a token based on its expiration time.",
+    "functionalRequirements": [
+      "Return false without throwing for a missing, non-string, or blank token.",
+      "Return false without throwing for non-finite expiry or current-time values, or when expiresAt is less than or equal to now.",
+      "Return true only when the token is valid and expiresAt is greater than now."
+    ],
+    "nonFunctionalRequirements": [
+      "Keep the CommonJS module export unchanged.",
+      "Add no external dependencies."
+    ],
+    "acceptanceCriteria": [
+      "Return false without throwing for a missing, non-string, or blank token.",
+      "Return true only when the token is valid and expiresAt is greater than now.",
+      "When now is supplied, compare expiresAt against that supplied value; do not compare it against Date.now()."
+    ],
+    "ambiguities": [
+      "The exact definition of 'valid' is not provided, but it is assumed to be a non-empty string."
+    ],
+    "assumptions": [
+      "The token and expiresAt are provided as arguments to the function."
+    ],
+    "priority": "P1",
+    "severity": "medium",
+    "dependencies": [],
+    "risks": [
+      {
+        "category": "usability",
+        "description": "The function should be easy to use and understand."
+      },
+      {
+        "category": "security",
+        "description": "The function should not throw exceptions for invalid input to prevent security vulnerabilities."
+      }
+    ],
+    "confidence": 0.8,
+    "evidenceReferences": [
+      "Return false without throwing for a missing, non-string, or blank token.",
+      "Return true only when the token is valid and expiresAt is greater than now.",
+      "When now is supplied, compare expiresAt against that supplied value; do not compare it against Date.now()."
+    ]
+  },
+  "architecture": {
+    "requirementId": "aa6c4877-757c-40ba-8022-44c880de72cc",
+    "repository": {
+      "root": ".",
+      "scannedAt": "2026-12-23T04:27:06.853Z",
+      "fileCount": 3,
+      "moduleCount": 2,
+      "testCount": 1
+    },
+    "discoveredModules": [
+      {
+        "id": "package.json",
+        "kind": "config",
+        "sizeBytes": 186
+      },
+      {
+        "id": "src/password-reset.js",
+        "kind": "source",
+        "sizeBytes": 138
+      },
+      {
+        "id": "tests/password-reset.test.js",
+        "kind": "test",
+        "sizeBytes": 909
+      }
+    ],
+    "dependencyEdges": [
+      {
+        "from": "tests/password-reset.test.js",
+        "to": "src/password-reset.js"
+      }
+    ],
+    "unresolvedImports": [
+      {
+        "from": "tests/password-reset.test.js",
+        "specifier": "vitest",
+        "reason": "external_package"
+      }
+    ],
+    "circularDependencies": [],
+    "impactedFiles": [],
+    "impactedModules": [],
+    "relatedTests": [
+      {
+        "testId": "tests/password-reset.test.js",
+        "moduleIds": [
+          "src/password-reset.js"
+        ]
+      }
+    ],
+    "untestedModules": [],
+    "coverage": {
+      "available": false,
+      "modules": [],
+      "detail": "No LCOV report found at \"C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-ai\\artifacts\\stage-4.11.5\\repository-20261223042544-5de0e3c1\\coverage\\lcov.info\""
+    },
+    "regressionRisks": [],
+    "recommendedValidationSteps": [
+      "Add unit tests for various edge cases, including missing tokens, non-string tokens, blank tokens, non-finite expiry times, and expired tokens."
+    ],
+    "narrativeSummary": "No modules are impacted. The requirement specifies behavior for a function that validates a token. Existing tests should be sufficient to validate the new behavior, but additional tests are recommended to cover edge cases not currently tested.",
+    "confidence": 1,
+    "evidenceReferences": [
+      "Return false without throwing for a missing, non-string, or blank token.",
+      "Return true only when the token is valid and expiresAt is greater than now.",
+      "When now is supplied, compare expiresAt against that supplied value; do not compare it against Date.now()."
+    ]
+  },
+  "managerPlan": {
+    "reportId": "7e192a32-9ef1-4001-93b8-7f8f68f746c8",
+    "workflowRunId": "engineering-acceptance-4-11-5-20261223042544-5de0e3c1",
+    "overallStatus": "in_progress",
+    "completedAgents": [
+      "requirements (product-analyst)",
+      "architecture-impact (architecture-impact-analyst)"
+    ],
+    "pendingAgents": [
+      "RUNNING: manager-plan (engineering-manager)",
+      "UNEXECUTED: development (developer)",
+      "UNEXECUTED: qa-validation (qa-test-intelligence)",
+      "UNEXECUTED: security-validation (security-red-team)",
+      "UNEXECUTED: performance-validation (performance-resilience)",
+      "UNEXECUTED: code-review (code-review-debate)",
+      "UNEXECUTED: release-validation (cicd-release)",
+      "UNEXECUTED: recovery-documentation (recovery-documentation)"
+    ],
+    "failedAgents": [],
+    "engineeringSummary": "The product analyst has successfully completed the requirements step. The architecture impact analyst has completed the architecture-impact step. The engineering manager is currently working on the manager-plan step.",
+    "criticalRisks": [],
+    "highPriorityActions": [],
+    "qualityGateStatus": "UNKNOWN",
+    "testEvidence": [],
+    "securitySummary": "Security execution evidence is unavailable.",
+    "performanceSummary": "No measured performance/resilience findings are persisted; do not infer benchmark results.",
+    "releaseReadiness": "UNKNOWN",
+    "humanDecisionsRequired": [],
+    "timeline": [
+      {
+        "timestamp": "2026-12-23T04:25:46.011Z",
+        "event": "requirements: succeeded (execution 49838490-e25c-4a79-9d08-efa48a536061, attempt 1)"
+      },
+      {
+        "timestamp": "2026-12-23T04:27:06.839Z",
+        "event": "architecture-impact: succeeded (execution aa6c4877-757c-40ba-8022-44c880de72cc, attempt 1)"
+      },
+      {
+        "timestamp": "2026-12-23T04:28:01.731Z",
+        "event": "manager-plan: running (execution 7e192a32-9ef1-4001-93b8-7f8f68f746c8, attempt 1)"
+      }
+    ],
+    "evidenceReferences": [
+      "execution:49838490-e25c-4a79-9d08-efa48a536061:revision:3",
+      "execution:aa6c4877-757c-40ba-8022-44c880de72cc:revision:3",
+      "execution:7e192a32-9ef1-4001-93b8-7f8f68f746c8:revision:2"
+    ]
+  },
+  "groundingChecks": [
+    {
+      "name": "discoveredModules == actual graph",
+      "passed": true,
+      "detail": "[\"package.json\",\"src/password-reset.js\",\"tests/password-reset.test.js\"]"
+    },
+    {
+      "name": "impactedFiles == deterministic analysis",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "impactedModules == deterministic analysis",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "regression-risk moduleIds in impacted set",
+      "passed": true,
+      "detail": "0 risks"
+    },
+    {
+      "name": "manager plan cites Product execution",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "manager plan cites Architecture execution",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "stateChecks": [
+    {
+      "name": "workflow awaiting_approval",
+      "passed": true,
+      "detail": "awaiting_approval"
+    },
+    {
+      "name": "approval pending, scoped to workflow",
+      "passed": true,
+      "detail": "engineering-acceptance-4-11-5-20261223042544-5de0e3c1-manager-plan-approval"
+    },
+    {
+      "name": "no Developer / downstream execution",
+      "passed": true,
+      "detail": "{\"overrides\":0,\"executions\":3,\"developer\":0,\"downstream\":0,\"retries\":0}"
+    },
+    {
+      "name": "no retry or override",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "integrity_check ok",
+      "passed": true,
+      "detail": "[{\"integrity_check\":\"ok\"}]"
+    },
+    {
+      "name": "foreign_key_check clean",
+      "passed": true,
+      "detail": "0 violations"
+    },
+    {
+      "name": "all executions have timestamps",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "dependency order respected",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "workflow": {
+    "status": "awaiting_approval",
+    "revision": 8,
+    "pendingApprovalId": "engineering-acceptance-4-11-5-20261223042544-5de0e3c1-manager-plan-approval",
+    "completedStepIds": [
+      "requirements",
+      "architecture-impact",
+      "manager-plan"
+    ]
+  },
+  "approval": {
+    "approvalId": "engineering-acceptance-4-11-5-20261223042544-5de0e3c1-manager-plan-approval",
+    "outcome": "pending",
+    "step": "manager-plan",
+    "requestedBy": "engineering-manager",
+    "requestedAt": "2026-12-23T04:31:24.748Z",
+    "expiresAt": "2026-12-24T04:31:24.747Z",
+    "reason": "Planning outputs are persisted; Developer execution requires a human operator's approval.",
+    "decidedBy": null
+  },
+  "repository": "C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-ai\\artifacts\\stage-4.11.5\\repository-20261223042544-5de0e3c1",
+  "worktree": "C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-stage-4-11-5-worktree-20261223042544-5de0e3c1",
+  "branch": "devguard-stage-4-11-5-20261223042544-5de0e3c1"
+}

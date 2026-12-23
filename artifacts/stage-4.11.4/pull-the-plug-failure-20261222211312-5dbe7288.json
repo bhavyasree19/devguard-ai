@@ -1,0 +1,68 @@
+{
+  "stage": "4.11.4",
+  "smokeStatus": "stopped",
+  "workflowRunId": "stage-4-11-4-pull-the-plug-20261222211312-5dbe7288",
+  "schemaVersion": 4,
+  "databasePath": "C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-ai\\artifacts\\stage-4.11.4\\engineering-recovery-20261222211312-5dbe7288.sqlite",
+  "repositoryPath": "C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-ai\\artifacts\\stage-4.11.4\\repository-20261222211312-5dbe7288",
+  "worktreePath": "C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-recovery-worktree-20261222211312-5dbe7288",
+  "branch": "devguard-recovery-20261222211312-5dbe7288",
+  "gitCommitsCreated": 0,
+  "failure": {
+    "agentRole": "Architecture & Impact Analyst",
+    "stepId": "architecture-impact",
+    "executionId": "99eae1ef-8744-4063-b0fa-f0094097b20e",
+    "status": "failed",
+    "errorCode": "HALLUCINATED_MODULE_REFERENCE",
+    "errorMessage": "Model referenced 3 moduleId(s) not present in the real discovered modules: [\"passwordResetTokenValidator\"]"
+  },
+  "liveExecutions": [
+    {
+      "agentRole": "Product Analyst",
+      "stepId": "requirements",
+      "executionId": "60ba25f7-395a-4fc8-8f6c-5b6b9cf59551",
+      "status": "succeeded"
+    },
+    {
+      "agentRole": "Architecture & Impact Analyst",
+      "stepId": "architecture-impact",
+      "executionId": "99eae1ef-8744-4063-b0fa-f0094097b20e",
+      "status": "failed"
+    }
+  ],
+  "recovery": {
+    "previousWorkflowStatus": "running",
+    "currentWorkflowStatus": "running",
+    "completedStepIds": [
+      "requirements"
+    ],
+    "stepStatuses": {
+      "requirements": "completed",
+      "architecture-impact": "failed",
+      "interrupted-analysis": "pending"
+    },
+    "interruptedExecutionIds": [],
+    "reconciliationDecisions": [
+      "Not run: smoke stopped on the Architecture Analyst failure before the crash boundary."
+    ],
+    "retryDecisions": [
+      "No retry was attempted."
+    ],
+    "humanInterventionRequired": true,
+    "humanInterventionReason": "Architecture Analyst output failed repository-grounding validation; decide separately whether to investigate or explicitly retry.",
+    "remainingBlockedSteps": [
+      "architecture-impact",
+      "interrupted-analysis"
+    ],
+    "nextExecutionPermitted": false
+  },
+  "approvalInterruptionScenario": {
+    "status": "not reached",
+    "reason": "The live smoke stopped before the crash and approval scenarios."
+  },
+  "referenceEvidence": {
+    "workflowRunId": "engineering-stage-4-11-3-8-20261222204554-1ce7d114",
+    "sourceDatabaseOpenedReadOnly": true,
+    "sourceDatabaseModified": false
+  }
+}

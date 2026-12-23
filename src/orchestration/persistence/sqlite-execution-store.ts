@@ -27,7 +27,7 @@ import {
 } from "./sqlite-store";
 
 const SQLITE_BUSY_TIMEOUT_MS = 5_000;
-const REQUIRED_SCHEMA_VERSION = 3;
+const REQUIRED_SCHEMA_VERSION = 6;
 
 export class SqliteExecutionStoreClosedError extends ExecutionStoreError {
   constructor() {
@@ -153,7 +153,7 @@ function serializeExecutionJson(record: AgentExecution): string {
 }
 
 /**
- * Durable, synchronous ExecutionStore backed by the schema-version-3
+ * Durable, synchronous ExecutionStore backed by the current-schema
  * `agent_executions` table that SqliteWorkflowStore creates and migrates.
  *
  * Connection ownership:
@@ -166,7 +166,7 @@ function serializeExecutionJson(record: AgentExecution): string {
  *   accepting further operations; it does not close the shared connection.
  *
  * This store does not create or migrate schema. It only opens a database
- * that already reports schema_version = 3 (typically initialized via
+ * that already reports the current schema version (typically initialized via
  * SqliteWorkflowStore). It does not modify SqliteWorkflowStore's connection
  * behavior.
  *
@@ -641,6 +641,8 @@ export class SqliteExecutionStore implements ExecutionStore {
       "correlationId",
       "attempt",
       "isRetry",
+      "remediationReason",
+      "retryOverrideId",
       "input",
     ];
     for (const field of fields) {

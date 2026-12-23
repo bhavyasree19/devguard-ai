@@ -1,0 +1,215 @@
+{
+  "workflowRunId": "engineering-acceptance-4-11-5-20261223042544-5de0e3c1",
+  "workflowStatus": "running",
+  "revision": 19,
+  "completedStepIds": [
+    "requirements",
+    "architecture-impact",
+    "manager-plan",
+    "development",
+    "qa-validation",
+    "security-validation",
+    "performance-validation"
+  ],
+  "timeline": [
+    {
+      "stepId": "requirements",
+      "agentId": "product-analyst",
+      "executionId": "49838490-e25c-4a79-9d08-efa48a536061",
+      "status": "succeeded",
+      "attempt": 1,
+      "startedAt": "2026-12-23T04:25:46.011Z",
+      "completedAt": "2026-12-23T04:27:06.801Z",
+      "parentExecutionId": null,
+      "dependencies": []
+    },
+    {
+      "stepId": "architecture-impact",
+      "agentId": "architecture-impact-analyst",
+      "executionId": "aa6c4877-757c-40ba-8022-44c880de72cc",
+      "status": "succeeded",
+      "attempt": 1,
+      "startedAt": "2026-12-23T04:27:06.839Z",
+      "completedAt": "2026-12-23T04:28:01.695Z",
+      "parentExecutionId": null,
+      "dependencies": [
+        "requirements"
+      ]
+    },
+    {
+      "stepId": "manager-plan",
+      "agentId": "engineering-manager",
+      "executionId": "7e192a32-9ef1-4001-93b8-7f8f68f746c8",
+      "status": "succeeded",
+      "attempt": 1,
+      "startedAt": "2026-12-23T04:28:01.731Z",
+      "completedAt": "2026-12-23T04:31:24.713Z",
+      "parentExecutionId": null,
+      "dependencies": [
+        "architecture-impact"
+      ]
+    },
+    {
+      "stepId": "development",
+      "agentId": "developer",
+      "executionId": "849d27e6-d091-40b8-9ec4-b340cf9b9e93",
+      "status": "succeeded",
+      "attempt": 1,
+      "startedAt": "2026-12-23T04:35:51.505Z",
+      "completedAt": "2026-12-23T04:36:42.081Z",
+      "parentExecutionId": null,
+      "dependencies": [
+        "manager-plan"
+      ]
+    },
+    {
+      "stepId": "qa-validation",
+      "agentId": "qa-test-intelligence",
+      "executionId": "a8bff698-8b60-4482-876b-e9e128b02060",
+      "status": "succeeded",
+      "attempt": 1,
+      "startedAt": "2026-12-23T04:36:43.833Z",
+      "completedAt": "2026-12-23T04:39:46.070Z",
+      "parentExecutionId": null,
+      "dependencies": [
+        "development"
+      ]
+    },
+    {
+      "stepId": "security-validation",
+      "agentId": "security-red-team",
+      "executionId": "dc1fed6f-7500-4e41-bf1c-b0697763aa37",
+      "status": "succeeded",
+      "attempt": 1,
+      "startedAt": "2026-12-23T04:39:46.086Z",
+      "completedAt": "2026-12-23T04:40:57.438Z",
+      "parentExecutionId": null,
+      "dependencies": [
+        "qa-validation"
+      ]
+    },
+    {
+      "stepId": "performance-validation",
+      "agentId": "performance-resilience",
+      "executionId": "4e1ecf09-0a04-466d-9dda-8d8742b87025",
+      "status": "succeeded",
+      "attempt": 1,
+      "startedAt": "2026-12-23T04:40:57.472Z",
+      "completedAt": "2026-12-23T04:41:42.414Z",
+      "parentExecutionId": null,
+      "dependencies": [
+        "security-validation"
+      ]
+    },
+    {
+      "stepId": "code-review",
+      "agentId": "code-review-debate",
+      "executionId": "270a791c-5389-4243-8f37-262e773e6470",
+      "status": "failed",
+      "attempt": 1,
+      "startedAt": "2026-12-23T04:41:42.450Z",
+      "completedAt": "2026-12-23T04:43:42.625Z",
+      "parentExecutionId": null,
+      "dependencies": [
+        "performance-validation"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_type": "step.started",
+      "sequence": 1,
+      "timestamp": "2026-12-23T04:25:46.011Z"
+    },
+    {
+      "event_type": "step.completed",
+      "sequence": 2,
+      "timestamp": "2026-12-23T04:27:06.801Z"
+    },
+    {
+      "event_type": "step.started",
+      "sequence": 3,
+      "timestamp": "2026-12-23T04:27:06.839Z"
+    },
+    {
+      "event_type": "step.completed",
+      "sequence": 4,
+      "timestamp": "2026-12-23T04:28:01.695Z"
+    },
+    {
+      "event_type": "step.started",
+      "sequence": 5,
+      "timestamp": "2026-12-23T04:28:01.731Z"
+    },
+    {
+      "event_type": "step.completed",
+      "sequence": 6,
+      "timestamp": "2026-12-23T04:31:24.713Z"
+    },
+    {
+      "event_type": "step.started",
+      "sequence": 7,
+      "timestamp": "2026-12-23T04:35:51.505Z"
+    },
+    {
+      "event_type": "step.completed",
+      "sequence": 8,
+      "timestamp": "2026-12-23T04:36:42.081Z"
+    },
+    {
+      "event_type": "step.started",
+      "sequence": 9,
+      "timestamp": "2026-12-23T04:36:43.833Z"
+    },
+    {
+      "event_type": "step.completed",
+      "sequence": 10,
+      "timestamp": "2026-12-23T04:39:46.070Z"
+    },
+    {
+      "event_type": "step.started",
+      "sequence": 11,
+      "timestamp": "2026-12-23T04:39:46.086Z"
+    },
+    {
+      "event_type": "step.completed",
+      "sequence": 12,
+      "timestamp": "2026-12-23T04:40:57.438Z"
+    },
+    {
+      "event_type": "step.started",
+      "sequence": 13,
+      "timestamp": "2026-12-23T04:40:57.472Z"
+    },
+    {
+      "event_type": "step.completed",
+      "sequence": 14,
+      "timestamp": "2026-12-23T04:41:42.414Z"
+    },
+    {
+      "event_type": "step.started",
+      "sequence": 15,
+      "timestamp": "2026-12-23T04:41:42.450Z"
+    },
+    {
+      "event_type": "step.failed",
+      "sequence": 16,
+      "timestamp": "2026-12-23T04:43:42.625Z"
+    }
+  ],
+  "approvals": [
+    {
+      "approval_id": "engineering-acceptance-4-11-5-20261223042544-5de0e3c1-manager-plan-approval",
+      "workflow_run_id": "engineering-acceptance-4-11-5-20261223042544-5de0e3c1",
+      "step_id": "manager-plan",
+      "reason": "Planning outputs are persisted; Developer execution requires a human operator's approval.",
+      "requested_by": "engineering-manager",
+      "requested_at": "2026-12-23T04:31:24.748Z",
+      "expires_at": "2026-12-24T04:31:24.747Z",
+      "outcome": "approved",
+      "decided_by": "Bhavya Sree Chennamsetty",
+      "decided_at": "2026-12-23T04:35:37.213Z",
+      "decision_reason": "Human decision on the Stage 4.11.5 planning approval."
+    }
+  ]
+}

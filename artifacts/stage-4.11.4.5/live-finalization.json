@@ -1,0 +1,383 @@
+{
+  "startedAt": "2026-12-23T04:16:12.637Z",
+  "activeDatabase": "C:\\Users\\BhavyaSreeChennamset\\Desktop\\hackthon\\devguard-ai\\artifacts\\stage-4.11.4.2.8\\engineering-recovery-approval-copy-v6.sqlite",
+  "runError": null,
+  "finalization": {
+    "status": "finalized",
+    "completedAt": "2026-12-23T04:16:12.545Z",
+    "completedStepIds": [
+      "requirements",
+      "architecture-impact",
+      "interrupted-analysis"
+    ],
+    "secondCall": {
+      "status": "already_completed",
+      "completedAt": "2026-12-23T04:16:12.545Z",
+      "completedStepIds": [
+        "requirements",
+        "architecture-impact",
+        "interrupted-analysis"
+      ]
+    }
+  },
+  "baselineChecks": [
+    {
+      "name": "schema v6",
+      "passed": true,
+      "detail": "6"
+    },
+    {
+      "name": "workflow ID exact and status running",
+      "passed": true,
+      "detail": "running"
+    },
+    {
+      "name": "Product Analyst succeeded",
+      "passed": true,
+      "detail": "succeeded"
+    },
+    {
+      "name": "Architecture attempt 1 failed",
+      "passed": true,
+      "detail": "failed"
+    },
+    {
+      "name": "Architecture attempt 2 succeeded",
+      "passed": true,
+      "detail": "succeeded"
+    },
+    {
+      "name": "interrupted-analysis succeeded",
+      "passed": true,
+      "detail": "succeeded"
+    },
+    {
+      "name": "exactly three completed steps",
+      "passed": true,
+      "detail": "[\"requirements\",\"architecture-impact\",\"interrupted-analysis\"]"
+    },
+    {
+      "name": "no third Architecture attempt, 4 executions",
+      "passed": true,
+      "detail": "4 executions"
+    },
+    {
+      "name": "override consumed exactly once",
+      "passed": true,
+      "detail": "{\"consumed\":1,\"consumedAt\":\"2026-12-23T03:58:57.184Z\"}"
+    },
+    {
+      "name": "no workflow.completed event yet",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "original retained DB hash matches recorded",
+      "passed": true,
+      "detail": "4c12e3375ec6f23daaed633caa3e89fe7b776fd934e9f6e695b09fbfa72042b5"
+    },
+    {
+      "name": "integrity_check",
+      "passed": true,
+      "detail": "[{\"integrity_check\":\"ok\"}]"
+    },
+    {
+      "name": "foreign_key_check",
+      "passed": true,
+      "detail": "0 violations"
+    }
+  ],
+  "baseline": {
+    "schemaVersion": 6,
+    "revision": 9,
+    "status": "running",
+    "completedAt": null,
+    "nextStepId": null,
+    "completedStepIds": [
+      "requirements",
+      "architecture-impact",
+      "interrupted-analysis"
+    ],
+    "stepStates": [
+      {
+        "stepId": "requirements",
+        "status": "completed",
+        "startedAt": "2026-12-22T21:13:13.631Z",
+        "completedAt": "2026-12-22T21:14:49.708Z",
+        "executionId": "60ba25f7-395a-4fc8-8f6c-5b6b9cf59551",
+        "attemptCount": 1,
+        "executionHistory": [
+          {
+            "executionId": "60ba25f7-395a-4fc8-8f6c-5b6b9cf59551",
+            "attempt": 1,
+            "startedAt": "2026-12-22T21:13:13.631Z",
+            "completedAt": "2026-12-22T21:14:49.708Z",
+            "outcome": "succeeded"
+          }
+        ]
+      },
+      {
+        "stepId": "architecture-impact",
+        "status": "completed",
+        "startedAt": "2026-12-23T03:58:57.184Z",
+        "completedAt": "2026-12-23T03:59:50.610Z",
+        "executionId": "7e43e3ee-7da2-4897-9caf-25532a4c48a3",
+        "attemptCount": 2,
+        "executionHistory": [
+          {
+            "executionId": "99eae1ef-8744-4063-b0fa-f0094097b20e",
+            "attempt": 1,
+            "startedAt": "2026-12-22T21:14:49.716Z",
+            "completedAt": "2026-12-22T21:16:06.153Z",
+            "outcome": "failed"
+          },
+          {
+            "executionId": "7e43e3ee-7da2-4897-9caf-25532a4c48a3",
+            "attempt": 2,
+            "startedAt": "2026-12-23T03:58:57.184Z",
+            "completedAt": "2026-12-23T03:59:50.610Z",
+            "outcome": "succeeded",
+            "parentExecutionId": "99eae1ef-8744-4063-b0fa-f0094097b20e"
+          }
+        ]
+      },
+      {
+        "stepId": "interrupted-analysis",
+        "status": "completed",
+        "startedAt": "2026-12-23T04:08:35.241Z",
+        "completedAt": "2026-12-23T04:10:16.599Z",
+        "executionId": "21f1021b-23fc-4414-b49a-7973ff50c133",
+        "attemptCount": 1,
+        "executionHistory": [
+          {
+            "executionId": "21f1021b-23fc-4414-b49a-7973ff50c133",
+            "attempt": 1,
+            "startedAt": "2026-12-23T04:08:35.241Z",
+            "completedAt": "2026-12-23T04:10:16.599Z",
+            "outcome": "succeeded"
+          }
+        ]
+      }
+    ],
+    "executions": [
+      {
+        "executionId": "60ba25f7-395a-4fc8-8f6c-5b6b9cf59551",
+        "stepId": "requirements",
+        "attempt": 1,
+        "status": "succeeded",
+        "recordSha256": "d5db58bffad180a6778656053d8cca461a017618bbc3125cd3a67d43776f5c25"
+      },
+      {
+        "executionId": "99eae1ef-8744-4063-b0fa-f0094097b20e",
+        "stepId": "architecture-impact",
+        "attempt": 1,
+        "status": "failed",
+        "recordSha256": "bcc02efa893189487e5da002aa64e4c143ec8a03696ed4378635d12132cf3bba"
+      },
+      {
+        "executionId": "7e43e3ee-7da2-4897-9caf-25532a4c48a3",
+        "stepId": "architecture-impact",
+        "attempt": 2,
+        "status": "succeeded",
+        "recordSha256": "1f456d0f3574254584e5eb0955a80636c9d6f57e8e58aa5c969afda4cedb0c3d"
+      },
+      {
+        "executionId": "21f1021b-23fc-4414-b49a-7973ff50c133",
+        "stepId": "interrupted-analysis",
+        "attempt": 1,
+        "status": "succeeded",
+        "recordSha256": "b4c9f3a703b0c67258bbd37be0a73234493701e37e07978d255a88ad9018ad0f"
+      }
+    ],
+    "override": {
+      "consumed": 1,
+      "consumedAt": "2026-12-23T03:58:57.184Z"
+    },
+    "approvalSha256": "b3d002d47a68502f4c3ff8d714325c401e2983bd8d6dee9bd33b43db6e74e826",
+    "auditSha256": "f7fddaaeec3e49dcf4f7c628b57bb35c55cad39388a6cdcd4e09378405735f51",
+    "workflowCompletedEventCount": 0
+  },
+  "final": {
+    "schemaVersion": 6,
+    "revision": 10,
+    "status": "completed",
+    "completedAt": "2026-12-23T04:16:12.545Z",
+    "nextStepId": null,
+    "completedStepIds": [
+      "requirements",
+      "architecture-impact",
+      "interrupted-analysis"
+    ],
+    "stepStates": [
+      {
+        "stepId": "requirements",
+        "status": "completed",
+        "startedAt": "2026-12-22T21:13:13.631Z",
+        "completedAt": "2026-12-22T21:14:49.708Z",
+        "executionId": "60ba25f7-395a-4fc8-8f6c-5b6b9cf59551",
+        "attemptCount": 1,
+        "executionHistory": [
+          {
+            "executionId": "60ba25f7-395a-4fc8-8f6c-5b6b9cf59551",
+            "attempt": 1,
+            "startedAt": "2026-12-22T21:13:13.631Z",
+            "completedAt": "2026-12-22T21:14:49.708Z",
+            "outcome": "succeeded"
+          }
+        ]
+      },
+      {
+        "stepId": "architecture-impact",
+        "status": "completed",
+        "startedAt": "2026-12-23T03:58:57.184Z",
+        "completedAt": "2026-12-23T03:59:50.610Z",
+        "executionId": "7e43e3ee-7da2-4897-9caf-25532a4c48a3",
+        "attemptCount": 2,
+        "executionHistory": [
+          {
+            "executionId": "99eae1ef-8744-4063-b0fa-f0094097b20e",
+            "attempt": 1,
+            "startedAt": "2026-12-22T21:14:49.716Z",
+            "completedAt": "2026-12-22T21:16:06.153Z",
+            "outcome": "failed"
+          },
+          {
+            "executionId": "7e43e3ee-7da2-4897-9caf-25532a4c48a3",
+            "attempt": 2,
+            "startedAt": "2026-12-23T03:58:57.184Z",
+            "completedAt": "2026-12-23T03:59:50.610Z",
+            "outcome": "succeeded",
+            "parentExecutionId": "99eae1ef-8744-4063-b0fa-f0094097b20e"
+          }
+        ]
+      },
+      {
+        "stepId": "interrupted-analysis",
+        "status": "completed",
+        "startedAt": "2026-12-23T04:08:35.241Z",
+        "completedAt": "2026-12-23T04:10:16.599Z",
+        "executionId": "21f1021b-23fc-4414-b49a-7973ff50c133",
+        "attemptCount": 1,
+        "executionHistory": [
+          {
+            "executionId": "21f1021b-23fc-4414-b49a-7973ff50c133",
+            "attempt": 1,
+            "startedAt": "2026-12-23T04:08:35.241Z",
+            "completedAt": "2026-12-23T04:10:16.599Z",
+            "outcome": "succeeded"
+          }
+        ]
+      }
+    ],
+    "executions": [
+      {
+        "executionId": "60ba25f7-395a-4fc8-8f6c-5b6b9cf59551",
+        "stepId": "requirements",
+        "attempt": 1,
+        "status": "succeeded",
+        "recordSha256": "d5db58bffad180a6778656053d8cca461a017618bbc3125cd3a67d43776f5c25"
+      },
+      {
+        "executionId": "99eae1ef-8744-4063-b0fa-f0094097b20e",
+        "stepId": "architecture-impact",
+        "attempt": 1,
+        "status": "failed",
+        "recordSha256": "bcc02efa893189487e5da002aa64e4c143ec8a03696ed4378635d12132cf3bba"
+      },
+      {
+        "executionId": "7e43e3ee-7da2-4897-9caf-25532a4c48a3",
+        "stepId": "architecture-impact",
+        "attempt": 2,
+        "status": "succeeded",
+        "recordSha256": "1f456d0f3574254584e5eb0955a80636c9d6f57e8e58aa5c969afda4cedb0c3d"
+      },
+      {
+        "executionId": "21f1021b-23fc-4414-b49a-7973ff50c133",
+        "stepId": "interrupted-analysis",
+        "attempt": 1,
+        "status": "succeeded",
+        "recordSha256": "b4c9f3a703b0c67258bbd37be0a73234493701e37e07978d255a88ad9018ad0f"
+      }
+    ],
+    "override": {
+      "consumed": 1,
+      "consumedAt": "2026-12-23T03:58:57.184Z"
+    },
+    "approvalSha256": "b3d002d47a68502f4c3ff8d714325c401e2983bd8d6dee9bd33b43db6e74e826",
+    "auditSha256": "f7fddaaeec3e49dcf4f7c628b57bb35c55cad39388a6cdcd4e09378405735f51",
+    "workflowCompletedEventCount": 1
+  },
+  "postChecks": [
+    {
+      "name": "integrity_check",
+      "passed": true,
+      "detail": "[{\"integrity_check\":\"ok\"}]"
+    },
+    {
+      "name": "foreign_key_check",
+      "passed": true,
+      "detail": "0 violations"
+    },
+    {
+      "name": "workflow status completed",
+      "passed": true,
+      "detail": "completed"
+    },
+    {
+      "name": "completion timestamp persisted",
+      "passed": true,
+      "detail": "2026-12-23T04:16:12.545Z"
+    },
+    {
+      "name": "exactly one workflow.completed event",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "name": "second finalize call was a no-op",
+      "passed": true,
+      "detail": "revision 10"
+    },
+    {
+      "name": "all three steps still completed",
+      "passed": true,
+      "detail": "[\"requirements\",\"architecture-impact\",\"interrupted-analysis\"]"
+    },
+    {
+      "name": "execution records byte-identical, still 4",
+      "passed": true,
+      "detail": "4 executions"
+    },
+    {
+      "name": "override consumed exactly once, unchanged",
+      "passed": true,
+      "detail": "{\"consumed\":1,\"consumedAt\":\"2026-12-23T03:58:57.184Z\"}"
+    },
+    {
+      "name": "approval and audit rows unchanged",
+      "passed": true,
+      "detail": "same hashes"
+    },
+    {
+      "name": "revision advanced",
+      "passed": true,
+      "detail": "9 -> 10"
+    },
+    {
+      "name": "reconciler leaves completed workflow unchanged",
+      "passed": true,
+      "detail": "reconcile=unchanged"
+    },
+    {
+      "name": "original retained DB SHA-256 unchanged",
+      "passed": true,
+      "detail": "4c12e3375ec6f23daaed633caa3e89fe7b776fd934e9f6e695b09fbfa72042b5"
+    },
+    {
+      "name": "no Ollama/agent call needed",
+      "passed": true,
+      "detail": "forbidden backend never invoked"
+    }
+  ],
+  "originalDbSha256": "4c12e3375ec6f23daaed633caa3e89fe7b776fd934e9f6e695b09fbfa72042b5"
+}
